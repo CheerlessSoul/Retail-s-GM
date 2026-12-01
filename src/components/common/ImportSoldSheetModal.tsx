@@ -1,21 +1,20 @@
 import React, { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
-import { 
-  FileSpreadsheet, 
-  Upload, 
-  CheckCircle2, 
-  AlertTriangle, 
-  X, 
-  Download, 
-  ArrowRight,
+import {
+  FileSpreadsheet,
+  Upload,
+  CheckCircle2,
+  AlertTriangle,
+  X,
+  Download,
   RefreshCw,
   ShoppingBag,
-  TrendingUp,
   AlertCircle,
-  Trash2
+  Trash2,
+  Plus,
+  Minus,
 } from 'lucide-react';
 import type { Product } from '../../types';
-import { useLanguage } from '../../i18n/LanguageContext';
 import { sound } from '../../services/soundService';
 
 interface ImportSoldSheetModalProps {
@@ -58,8 +57,6 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
   currency,
   onImportComplete,
 }) => {
-  const { strings } = useLanguage();
-  const [file, setFile] = useState<File | null>(null);
   const [parsedRows, setParsedRows] = useState<ParsedSoldRow[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,12 +66,14 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Fuzzy column matcher
   const findField = (row: any, patterns: string[]): any => {
     const keys = Object.keys(row);
     for (const p of patterns) {
       const matchedKey = keys.find((k) =>
-        k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(p.toLowerCase().replace(/[^a-z0-9]/g, ''))
+        k
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+          .includes(p.toLowerCase().replace(/[^a-z0-9]/g, ''))
       );
       if (matchedKey && row[matchedKey] !== '') {
         return row[matchedKey];
@@ -84,7 +83,6 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
   };
 
   const handleFileUpload = async (uploadedFile: File) => {
-    setFile(uploadedFile);
     setErrorMsg(null);
     setIsProcessing(true);
 
@@ -109,9 +107,8 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
         ).trim();
         const rawBarcode = String(findField(row, ['barcode', 'code', 'upc', 'ean', 'sku'])).trim();
 
-        if (!rawName && !rawBarcode) return; // skip blank rows
+        if (!rawName && !rawBarcode) return;
 
-        // Skip obvious title/summary rows
         const lower = rawName.toLowerCase();
         if (
           lower.includes('master catalog') ||
@@ -127,29 +124,47 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
           return;
         }
 
-        const rawQtyNum = Number(findField(row, ['quantity', 'qty', 'sold', 'units', 'count', 'bikamal', 'quantitysold']));
+        const rawQtyNum = Number(
+          findField(row, ['quantity', 'qty', 'sold', 'units', 'count', 'bikamal', 'quantitysold'])
+        );
         const rawQuantity = !isNaN(rawQtyNum) && rawQtyNum > 0 ? rawQtyNum : 1;
 
-        const rawPriceNum = Number(findField(row, ['sellingprice', 'saleprice', 'mrp', 'price', 'rate', 'sp', 'bikrirate']));
+        const rawPriceNum = Number(
+          findField(row, ['sellingprice', 'saleprice', 'mrp', 'price', 'rate', 'sp', 'bikrirate'])
+        );
         const rawPrice = !isNaN(rawPriceNum) && rawPriceNum > 0 ? rawPriceNum : undefined;
 
-        const rawCustomer = String(findField(row, ['customer', 'customername', 'phone', 'mobile', 'client', 'billno'])).trim();
+        const rawCustomer = String(
+          findField(row, ['customer', 'customername', 'phone', 'mobile', 'client', 'billno'])
+        ).trim();
 
-        // Payment method detection
-        const rawPayStr = String(findField(row, ['payment', 'mode', 'type', 'paymentmethod'])).toLowerCase();
+        const rawPayStr = String(
+          findField(row, ['payment', 'mode', 'type', 'paymentmethod'])
+        ).toLowerCase();
         let rawPayment: 'cash' | 'upi' | 'card' | 'credit' = 'cash';
-        if (rawPayStr.includes('upi') || rawPayStr.includes('gpay') || rawPayStr.includes('phonepe') || rawPayStr.includes('paytm') || rawPayStr.includes('online')) {
+        if (
+          rawPayStr.includes('upi') ||
+          rawPayStr.includes('gpay') ||
+          rawPayStr.includes('phonepe') ||
+          rawPayStr.includes('paytm') ||
+          rawPayStr.includes('online')
+        ) {
           rawPayment = 'upi';
-        } else if (rawPayStr.includes('card') || rawPayStr.includes('debit') || rawPayStr.includes('credit card')) {
+        } else if (rawPayStr.includes('card') || rawPayStr.includes('debit')) {
           rawPayment = 'card';
-        } else if (rawPayStr.includes('credit') || rawPayStr.includes('udhar') || rawPayStr.includes('khata')) {
+        } else if (
+          rawPayStr.includes('credit') ||
+          rawPayStr.includes('udhar') ||
+          rawPayStr.includes('khata')
+        ) {
           rawPayment = 'credit';
         }
 
-        // Match against existing store catalog
         let matched: Product | undefined;
         if (rawBarcode) {
-          matched = products.find((p) => p.barcode && p.barcode.toLowerCase() === rawBarcode.toLowerCase());
+          matched = products.find(
+            (p) => p.barcode && p.barcode.toLowerCase() === rawBarcode.toLowerCase()
+          );
         }
         if (!matched && rawName) {
           const cleanRaw = rawName.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -169,9 +184,9 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
           lineProfit = (effectivePrice - matched.costPrice) * rawQuantity;
 
           if (matched.currentStock === 0) {
-            stockWarning = 'Currently 0 units in stock (will create inventory deficit)';
+            stockWarning = '0 units in stock (deficit)';
           } else if (matched.currentStock < rawQuantity) {
-            stockWarning = `Only ${matched.currentStock} in stock (selling ${rawQuantity})`;
+            stockWarning = `Only ${matched.currentStock} in stock`;
           }
         }
 
@@ -192,7 +207,9 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
       });
 
       if (extracted.length === 0) {
-        setErrorMsg('Could not detect any product sold rows. Ensure columns are named "Product Name" or "Barcode" and "Quantity".');
+        setErrorMsg(
+          'Could not detect any sold items. Ensure columns are named "Product Name" (or "Barcode") and "Quantity".'
+        );
       } else {
         setParsedRows(extracted);
       }
@@ -204,41 +221,34 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
   };
 
   const handleDownloadTemplate = () => {
-    const sampleRows = products.length > 0
-      ? products.slice(0, 5).map((p, i) => ({
-          'Barcode': p.barcode || `890100${i + 1}`,
-          'Product Name': p.name,
-          'Quantity Sold': 5 + i * 2,
-          'Selling Price (Optional)': p.sellingPrice,
-          'Payment Mode (Cash/UPI/Card/Credit)': i % 2 === 0 ? 'Cash' : 'UPI',
-          'Customer Name (Optional)': i === 0 ? 'Ramesh Kumar' : 'Walk-in',
-        }))
-      : [
-          {
-            'Barcode': '8901030384729',
-            'Product Name': 'Parle-G Gold 1kg',
-            'Quantity Sold': 10,
-            'Selling Price (Optional)': 80,
-            'Payment Mode (Cash/UPI/Card/Credit)': 'Cash',
-            'Customer Name (Optional)': 'Walk-in Customer',
-          },
-          {
-            'Barcode': '8901499008855',
-            'Product Name': 'Tata Salt 1kg',
-            'Quantity Sold': 8,
-            'Selling Price (Optional)': 28,
-            'Payment Mode (Cash/UPI/Card/Credit)': 'UPI',
-            'Customer Name (Optional)': 'Sita Devi',
-          },
-          {
-            'Barcode': '8901725181222',
-            'Product Name': 'Amul Butter 100g',
-            'Quantity Sold': 15,
-            'Selling Price (Optional)': 56,
-            'Payment Mode (Cash/UPI/Card/Credit)': 'Cash',
-            'Customer Name (Optional)': 'Rajesh Gupta',
-          },
-        ];
+    const sampleRows =
+      products.length > 0
+        ? products.slice(0, 5).map((p, i) => ({
+            Barcode: p.barcode || `890100${i + 1}`,
+            'Product Name': p.name,
+            'Quantity Sold': 5 + i * 2,
+            'Selling Price (Optional)': p.sellingPrice,
+            'Payment Mode (Cash/UPI/Card/Credit)': i % 2 === 0 ? 'Cash' : 'UPI',
+            'Customer Name (Optional)': i === 0 ? 'Ramesh Kumar' : 'Walk-in',
+          }))
+        : [
+            {
+              Barcode: '8901030384729',
+              'Product Name': 'Parle-G Gold 1kg',
+              'Quantity Sold': 10,
+              'Selling Price (Optional)': 80,
+              'Payment Mode (Cash/UPI/Card/Credit)': 'Cash',
+              'Customer Name (Optional)': 'Walk-in Customer',
+            },
+            {
+              Barcode: '8901499008855',
+              'Product Name': 'Tata Salt 1kg',
+              'Quantity Sold': 8,
+              'Selling Price (Optional)': 28,
+              'Payment Mode (Cash/UPI/Card/Credit)': 'UPI',
+              'Customer Name (Optional)': 'Sita Devi',
+            },
+          ];
 
     const ws = XLSX.utils.json_to_sheet(sampleRows);
     const wb = XLSX.utils.book_new();
@@ -262,9 +272,9 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
         let stockWarning = r.stockWarning;
         if (matched) {
           if (matched.currentStock === 0) {
-            stockWarning = 'Currently 0 units in stock (will create inventory deficit)';
+            stockWarning = '0 units in stock';
           } else if (matched.currentStock < newQty) {
-            stockWarning = `Only ${matched.currentStock} in stock (selling ${newQty})`;
+            stockWarning = `Only ${matched.currentStock} in stock`;
           } else {
             stockWarning = undefined;
           }
@@ -280,7 +290,6 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
     );
   };
 
-  // Aggregated totals
   const totalRows = parsedRows.length;
   const matchedRows = parsedRows.filter((r) => r.matchStatus === 'matched');
   const totalUnitsSold = matchedRows.reduce((acc, r) => acc + r.rawQuantity, 0);
@@ -316,40 +325,49 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-        
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/65 backdrop-blur-xs modal-backdrop"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-[#131b24] border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-4xl w-full max-h-[94dvh] flex flex-col overflow-hidden"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm">
-              <ShoppingBag className="w-5 h-5" />
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+              <ShoppingBag className="w-4.5 h-4.5" aria-hidden="true" />
             </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                Drop / Import Sold Products Sheet
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                Drop Sold Products Sheet
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Upload your daily Excel or CSV sales sheet to automatically record sold items, deplete stock, and calculate profits.
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                Record daily Excel/CSV sales, deduct stock, and calculate profits
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Close"
+            className="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
-          {/* File Upload Dropzone */}
+        {/* Body */}
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
           {parsedRows.length === 0 ? (
             <div className="space-y-4">
               <div
                 onClick={() => fileInputRef.current?.click()}
-                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 onDrop={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -357,7 +375,7 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
                     handleFileUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                className="border-2 border-dashed border-emerald-300 dark:border-emerald-800 hover:border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all group"
+                className="border-2 border-dashed border-emerald-300 dark:border-emerald-800 hover:border-brand-600 bg-emerald-50/40 dark:bg-emerald-950/20 rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-all"
               >
                 <input
                   ref={fileInputRef}
@@ -370,132 +388,119 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
                     }
                   }}
                 />
-                <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 mx-auto flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                  <Upload className="w-7 h-7" />
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/60 text-brand-700 dark:text-emerald-300 mx-auto flex items-center justify-center mb-3">
+                  <Upload className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 mb-1">
-                  Click or Drop your Sold Products Excel / CSV Sheet
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1">
+                  Tap or Drop Sold Items Excel / CSV
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  Supports Excel (.xlsx, .xls) and CSV. Columns can be: Barcode, Product Name, Quantity Sold, Price, Payment Mode.
+                  Needs columns like Product Name (or Barcode) and Quantity Sold.
                 </p>
                 {isProcessing && (
-                  <div className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-emerald-600">
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Analyzing sales records & matching store products...</span>
+                  <div className="mt-4 flex items-center justify-center gap-2 text-xs font-bold text-brand-600">
+                    <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Matching products &amp; calculating totals...</span>
                   </div>
                 )}
               </div>
 
-              {/* Download Template Bar */}
-              <div className="flex flex-col sm:flex-row items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 gap-3">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 gap-3">
                 <div className="flex items-center gap-2.5">
-                  <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <FileSpreadsheet className="w-5 h-5 text-brand-600 shrink-0" aria-hidden="true" />
                   <div>
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                      Don't have a format? Download our Ready-to-Use Excel Template
+                      Download Pre-Filled Sales Sheet
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Pre-filled with your current store products for quick offline filling.
+                    <span className="text-[11px] text-slate-500">
+                      Includes your active store products for fast offline entry.
                     </span>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={handleDownloadTemplate}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-950/80 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm"
+                  className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 text-xs font-bold text-brand-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/70 rounded-xl flex items-center justify-center gap-1.5 shrink-0"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download Sample (.xlsx)</span>
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sample (.xlsx)</span>
                 </button>
               </div>
 
               {errorMsg && (
                 <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-2 text-xs text-red-700 dark:text-red-300">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{errorMsg}</span>
                 </div>
               )}
             </div>
           ) : (
-            /* PREVIEW AND VALIDATION SCREEN */
             <div className="space-y-4">
-              {/* Summary KPIs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Items Sold</span>
-                  <div className="text-lg font-black text-slate-900 dark:text-slate-100 mt-0.5">
-                    {totalUnitsSold} <span className="text-xs font-normal text-slate-500">units</span>
+              {/* Summary KPI Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase block">Units Sold</span>
+                  <div className="text-lg font-extrabold text-slate-900 dark:text-slate-100 num-tabular">
+                    {totalUnitsSold}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-semibold">{matchedRows.length} catalog items matched</span>
                 </div>
-
-                <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Sales Revenue</span>
-                  <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase block">Sales Revenue</span>
+                  <div className="text-lg font-extrabold text-brand-700 dark:text-emerald-400 num-tabular">
                     {currency}{totalRevenue.toFixed(0)}
                   </div>
-                  <span className="text-[11px] text-slate-500">Gross sales money</span>
                 </div>
-
-                <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Estimated Profit</span>
-                  <div className="text-lg font-black text-brand-600 dark:text-brand-400 mt-0.5">
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase block">Est. Profit</span>
+                  <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 num-tabular">
                     +{currency}{totalProfit.toFixed(0)}
                   </div>
-                  <span className="text-[11px] text-slate-500">
-                    {totalRevenue > 0 ? `${Math.round((totalProfit / totalRevenue) * 100)}% net margin` : '0% margin'}
-                  </span>
                 </div>
-
-                <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Status & Warnings</span>
-                  <div className="text-lg font-black mt-0.5 flex items-center gap-1">
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase block">Match Status</span>
+                  <div className="text-xs font-extrabold mt-1">
                     {warningCount === 0 ? (
-                      <span className="text-emerald-600 flex items-center gap-1 text-sm font-bold">
-                        <CheckCircle2 className="w-4 h-4" /> 100% Ready
-                      </span>
+                      <span className="text-emerald-600">100% Ready</span>
                     ) : (
-                      <span className="text-amber-600 flex items-center gap-1 text-sm font-bold">
-                        <AlertTriangle className="w-4 h-4" /> {warningCount} Notices
-                      </span>
+                      <span className="text-amber-600">{warningCount} Notices</span>
                     )}
                   </div>
-                  <span className="text-[11px] text-slate-500">
-                    {parsedRows.length - matchedRows.length} unmapped products
-                  </span>
                 </div>
               </div>
 
-              {/* Filter Tabs and File Info */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-                <div className="flex items-center gap-1.5 text-xs">
+              {/* Filter Chips */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs overflow-x-auto scrollbar-none">
                   <button
+                    type="button"
                     onClick={() => setFilterMode('all')}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl font-bold whitespace-nowrap ${
                       filterMode === 'all'
                         ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    All Items ({totalRows})
+                    All ({totalRows})
                   </button>
                   <button
+                    type="button"
                     onClick={() => setFilterMode('ready')}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl font-bold whitespace-nowrap ${
                       filterMode === 'ready'
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                        ? 'bg-brand-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    Ready ({matchedRows.length - (warningCount > 0 ? parsedRows.filter(r => r.matchedProduct && r.stockWarning).length : 0)})
+                    Ready ({matchedRows.filter((r) => !r.stockWarning).length})
                   </button>
                   {warningCount > 0 && (
                     <button
+                      type="button"
                       onClick={() => setFilterMode('warnings')}
-                      className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                      className={`min-h-[36px] px-3 py-1.5 rounded-xl font-bold whitespace-nowrap ${
                         filterMode === 'warnings'
                           ? 'bg-amber-600 text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 text-amber-600 dark:text-amber-400'
+                          : 'bg-slate-100 dark:bg-slate-800 text-amber-600'
                       }`}
                     >
                       Warnings ({warningCount})
@@ -504,102 +509,140 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
                 </div>
 
                 <button
-                  onClick={() => { setParsedRows([]); setFile(null); }}
-                  className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline self-end sm:self-auto"
+                  type="button"
+                  onClick={() => setParsedRows([])}
+                  className="text-xs font-semibold text-brand-700 dark:text-emerald-400 underline"
                 >
-                  Upload different sheet
+                  Change file
                 </button>
               </div>
 
-              {/* Items Table */}
-              <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-80 overflow-y-auto">
+              {/* Mobile Sold Preview Cards (< md) */}
+              <div className="md:hidden space-y-2.5 max-h-72 overflow-y-auto">
+                {filteredDisplayRows.map((row) => (
+                  <div
+                    key={row.id}
+                    className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                      row.matchStatus === 'unmatched'
+                        ? 'bg-red-50/40 dark:bg-red-950/20 border-red-200 dark:border-red-900'
+                        : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                          {row.matchedProduct ? row.matchedProduct.name : row.rawName}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {row.matchStatus === 'matched'
+                            ? row.stockWarning || 'Matched in store'
+                            : 'Not found in catalog'}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRow(row.id)}
+                        aria-label="Remove row"
+                        className="p-1.5 text-slate-400 hover:text-red-600"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleQuantityChange(row.id, row.rawQuantity - 1)}
+                          className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center"
+                        >
+                          <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="font-extrabold w-7 text-center num-tabular">
+                          {row.rawQuantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleQuantityChange(row.id, row.rawQuantity + 1)}
+                          className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center"
+                        >
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="text-right num-tabular">
+                        <span className="font-extrabold text-brand-700 dark:text-emerald-400">
+                          {currency}{row.lineRevenue.toFixed(0)}
+                        </span>
+                        <span className="text-[10px] text-emerald-600 block">
+                          +{currency}{row.lineProfit.toFixed(0)} profit
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Sold Preview Table */}
+              <div className="hidden md:block border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 font-bold sticky top-0 border-b border-slate-200 dark:border-slate-800 z-10">
+                  <thead className="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold sticky top-0 border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="px-3 py-2.5">Status</th>
                       <th className="px-3 py-2.5">Product Name</th>
-                      <th className="px-3 py-2.5">Barcode</th>
-                      <th className="px-3 py-2.5 text-center">Qty Sold</th>
-                      <th className="px-3 py-2.5 text-right">Selling Price</th>
-                      <th className="px-3 py-2.5 text-right">Total Revenue</th>
+                      <th className="px-3 py-2.5 text-center">Qty</th>
+                      <th className="px-3 py-2.5 text-right">Price</th>
+                      <th className="px-3 py-2.5 text-right">Revenue</th>
                       <th className="px-3 py-2.5 text-right">Profit</th>
                       <th className="px-3 py-2.5 text-center">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredDisplayRows.map((row) => (
-                      <tr
-                        key={row.id}
-                        className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors ${
-                          row.matchStatus === 'unmatched'
-                            ? 'bg-red-50/30 dark:bg-red-950/20'
-                            : row.stockWarning
-                            ? 'bg-amber-50/30 dark:bg-amber-950/20'
-                            : ''
-                        }`}
-                      >
+                      <tr key={row.id}>
                         <td className="px-3 py-2.5 whitespace-nowrap">
                           {row.matchStatus === 'matched' ? (
                             row.stockWarning ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                                <AlertTriangle className="w-3 h-3" /> Low Stock
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                {row.stockWarning}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                <CheckCircle2 className="w-3 h-3" /> Matched
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                Matched
                               </span>
                             )
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300">
-                              <AlertCircle className="w-3 h-3" /> Not Found
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">
+                              Not Found
                             </span>
                           )}
                         </td>
-
-                        <td className="px-3 py-2.5">
-                          <div className="font-semibold text-slate-900 dark:text-slate-100">
-                            {row.matchedProduct ? row.matchedProduct.name : row.rawName}
-                          </div>
-                          {row.stockWarning && (
-                            <div className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-                              {row.stockWarning}
-                            </div>
-                          )}
+                        <td className="px-3 py-2.5 font-bold text-slate-900 dark:text-slate-100">
+                          {row.matchedProduct ? row.matchedProduct.name : row.rawName}
                         </td>
-
-                        <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500">
-                          {row.matchedProduct?.barcode || row.rawBarcode || '—'}
-                        </td>
-
                         <td className="px-3 py-2.5 text-center">
                           <input
                             type="number"
                             min="1"
                             value={row.rawQuantity}
                             onChange={(e) => handleQuantityChange(row.id, Number(e.target.value))}
-                            className="w-16 px-1.5 py-0.5 text-center font-bold text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700"
+                            className="w-16 px-2 py-1 text-center font-bold text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                           />
                         </td>
-
-                        <td className="px-3 py-2.5 text-right font-medium text-slate-800 dark:text-slate-200">
+                        <td className="px-3 py-2.5 text-right num-tabular">
                           {currency}{row.rawPrice || (row.matchedProduct ? row.matchedProduct.sellingPrice : 0)}
                         </td>
-
-                        <td className="px-3 py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                        <td className="px-3 py-2.5 text-right font-bold text-brand-700 num-tabular">
                           {currency}{row.lineRevenue.toFixed(0)}
                         </td>
-
-                        <td className="px-3 py-2.5 text-right font-bold text-brand-600 dark:text-brand-400">
+                        <td className="px-3 py-2.5 text-right font-bold text-emerald-600 num-tabular">
                           +{currency}{row.lineProfit.toFixed(0)}
                         </td>
-
                         <td className="px-3 py-2.5 text-center">
                           <button
+                            type="button"
                             onClick={() => handleRemoveRow(row.id)}
-                            className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors"
-                            title="Remove from import"
+                            className="p-1 text-slate-400 hover:text-red-600"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </td>
                       </tr>
@@ -611,30 +654,34 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between gap-3">
+        {/* Sticky Footer */}
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50 flex items-center justify-between gap-2.5 shrink-0 pb-safe">
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors"
+            className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-200/70 dark:bg-slate-800 rounded-xl"
           >
             Cancel
           </button>
 
           {parsedRows.length > 0 && (
             <button
+              type="button"
               onClick={handleConfirmRecord}
               disabled={isSubmitting || matchedRows.length === 0}
-              className="px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed btn-3d-brand"
+              className="flex-1 sm:flex-none min-h-[44px] px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Recording Sales & Updating Stock...</span>
+                  <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Recording...</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Confirm & Record Sales ({matchedRows.length} Products, {currency}{totalRevenue.toFixed(0)})</span>
+                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    Record {matchedRows.length} Sales ({currency}{totalRevenue.toFixed(0)})
+                  </span>
                 </>
               )}
             </button>

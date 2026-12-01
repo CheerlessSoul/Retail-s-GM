@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { 
-  Plus, 
-  Search, 
-  Barcode, 
-  Filter, 
-  AlertTriangle, 
-  CheckCircle, 
-  LayoutGrid, 
-  List, 
-  Tag, 
-  Layers, 
+import {
+  Plus,
+  Search,
+  Barcode,
+  LayoutGrid,
+  List,
+  Tag,
   ChevronRight,
   FileSpreadsheet,
-  Package
+  Package,
+  Sparkles,
+  X,
+  AlertTriangle,
+  Clock,
+  CheckCircle2,
+  ShieldAlert,
 } from 'lucide-react';
 import type { Product, ProductBatch } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -38,17 +40,21 @@ interface ProductListProps {
     mfgDate?: string;
     quantity: number;
   }) => Promise<void>;
-  onAddBatch: (productId: string, batchData: {
-    batchNumber: string;
-    expiryDate: string;
-    mfgDate?: string;
-    quantity: number;
-    notes?: string;
-  }) => Promise<void>;
+  onAddBatch: (
+    productId: string,
+    batchData: {
+      batchNumber: string;
+      expiryDate: string;
+      mfgDate?: string;
+      quantity: number;
+      notes?: string;
+    }
+  ) => Promise<void>;
   onUpdateProduct: (product: Product) => Promise<void>;
   onDeleteProduct: (productId: string) => Promise<void>;
   onOpenImportSheet?: () => void;
   onOpenAddProduct?: () => void;
+  onLoadDemoData?: () => void;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
@@ -61,92 +67,111 @@ export const ProductList: React.FC<ProductListProps> = ({
   onDeleteProduct,
   onOpenImportSheet,
   onOpenAddProduct,
+  onLoadDemoData,
 }) => {
   const { strings } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-  
-  // Modals
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const categories = ['All', 'Grocery', 'Dairy', 'Medicines', 'Snacks', 'Beverages', 'Personal Care', 'General Store'];
+  const categories = [
+    'All',
+    'Grocery',
+    'Dairy',
+    'Medicines',
+    'Snacks',
+    'Beverages',
+    'Personal Care',
+    'General Store',
+  ];
 
   const filteredProducts = products.filter((p) => {
+    const q = searchTerm.toLowerCase();
     const matchesSearch =
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.barcode.toLowerCase().includes(searchTerm.toLowerCase());
+      p.name.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q) ||
+      p.barcode.toLowerCase().includes(q);
     const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const getProductBatches = (productId: string) => {
-    return batches.filter((b) => b.productId === productId);
-  };
+  const getProductBatches = (productId: string) =>
+    batches.filter((b) => b.productId === productId);
 
   const getEarliestExpiry = (productId: string) => {
     const prodBatches = getProductBatches(productId).filter((b) => b.quantity > 0);
     if (prodBatches.length === 0) return null;
-    return prodBatches.sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime())[0];
+    return prodBatches.sort(
+      (a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime()
+    )[0];
   };
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const getExpiryBadge = (expStr?: string) => {
+  const parseDaysRemaining = (expStr?: string) => {
     if (!expStr) return null;
     const parts = expStr.split(/[-/]/).map(Number);
-    const exp = parts.length === 3 && parts[0] > 1900 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(expStr);
+    const exp =
+      parts.length === 3 && parts[0] > 1900
+        ? new Date(parts[0], parts[1] - 1, parts[2])
+        : new Date(expStr);
     exp.setHours(0, 0, 0, 0);
-    const diffDays = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  };
+
+  const getExpiryBadge = (expStr?: string) => {
+    const diffDays = parseDaysRemaining(expStr);
+    if (diffDays === null) return null;
 
     if (diffDays <= 0) {
       return (
-        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
-          Expired
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300 shrink-0">
+          <ShieldAlert className="w-3 h-3" aria-hidden="true" />
+          {strings.products.expiredBadge}
         </span>
       );
     }
     if (diffDays <= 7) {
       return (
-        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300">
-          {diffDays}d left
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300 shrink-0">
+          <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+          {diffDays}{strings.products.daysLeft}
         </span>
       );
     }
     if (diffDays <= 30) {
       return (
-        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-          {diffDays}d left
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
+          <Clock className="w-3 h-3" aria-hidden="true" />
+          {diffDays}{strings.products.daysLeft}
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-        Safe
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 shrink-0">
+        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+        {strings.products.safeBadge}
       </span>
     );
   };
 
   const getShelfLifeBar = (expStr?: string) => {
-    if (!expStr) return null;
-    const parts = expStr.split(/[-/]/).map(Number);
-    const exp = parts.length === 3 && parts[0] > 1900 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(expStr);
-    exp.setHours(0, 0, 0, 0);
-    const diffDays = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const diffDays = parseDaysRemaining(expStr);
+    if (diffDays === null) return null;
 
     if (diffDays <= 0) {
       return (
-        <div className="mt-2.5 pt-2 border-t border-red-100 dark:border-red-900/40 space-y-1">
+        <div className="mt-2.5 space-y-1">
           <div className="flex justify-between text-[10px] font-bold text-red-600 dark:text-red-400">
-            <span>EXPIRED (DO NOT SELL)</span>
-            <span>Quarantined</span>
+            <span>{strings.products.quarantinedNotice}</span>
           </div>
-          <div className="w-full bg-red-200 dark:bg-red-950/80 rounded-full h-1.5 overflow-hidden">
-            <div className="bg-red-600 h-full w-full animate-pulse" />
+          <div className="w-full bg-red-100 dark:bg-red-950/80 rounded-full h-1.5 overflow-hidden">
+            <div className="bg-red-600 h-full w-full" />
           </div>
         </div>
       );
@@ -155,12 +180,16 @@ export const ProductList: React.FC<ProductListProps> = ({
     if (diffDays <= 7) {
       const pct = Math.max(15, Math.min(100, Math.round((diffDays / 30) * 100)));
       return (
-        <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
-          <div className="flex justify-between text-[10px] font-semibold text-orange-600 dark:text-orange-400">
-            <span>Sell Soon: {diffDays} days left</span>
-            <span className="text-[9px] bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 px-1 rounded font-bold">Offer</span>
+        <div className="mt-2.5 space-y-1">
+          <div className="flex justify-between text-[10px] font-semibold text-orange-700 dark:text-orange-400">
+            <span>
+              {strings.products.sellSoon}: {diffDays}d
+            </span>
+            <span className="px-1.5 py-0.2 rounded bg-orange-100 dark:bg-orange-950/70 text-[9px] font-bold">
+              {strings.products.offerBadge}
+            </span>
           </div>
-          <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+          <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
             <div className="bg-orange-500 h-full rounded-full" style={{ width: `${pct}%` }} />
           </div>
         </div>
@@ -169,12 +198,16 @@ export const ProductList: React.FC<ProductListProps> = ({
 
     const pct = Math.min(100, Math.max(25, Math.round((diffDays / 90) * 100)));
     return (
-      <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
+      <div className="mt-2.5 space-y-1">
         <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-          <span>Fresh Shelf Life ({diffDays}d)</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">Good</span>
+          <span>
+            {strings.products.freshShelfLife} ({diffDays}d)
+          </span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+            {strings.products.goodStatus}
+          </span>
         </div>
-        <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+        <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
           <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${pct}%` }} />
         </div>
       </div>
@@ -182,262 +215,364 @@ export const ProductList: React.FC<ProductListProps> = ({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-2 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-            Product Directory
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+    <div className="space-y-4 sm:space-y-5">
+      {/* 1. Page Header & Primary Action Row */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+              {strings.products.title}
+            </h1>
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 num-tabular">
+              {products.length}
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             {strings.products.subtitle}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Clean Action Buttons: Evenly balanced 2-column grid on mobile, inline row on desktop */}
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
           {onOpenImportSheet && (
             <button
+              type="button"
               onClick={onOpenImportSheet}
-              className="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors flex items-center gap-1.5 btn-3d-secondary"
-              title="Import spreadsheet from Excel (.xlsx) or Google Sheets (CSV)"
+              className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#131b24] border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 shadow-xs"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden sm:inline">{strings.products.importSheet}</span>
+              <FileSpreadsheet className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span className="truncate">{strings.products.importSheet}</span>
             </button>
           )}
 
           <button
-            onClick={() => setShowBarcodeScanner(true)}
-            className="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors flex items-center gap-1.5 btn-3d-secondary"
+            type="button"
+            onClick={() => (onOpenAddProduct ? onOpenAddProduct() : setShowAddModal(true))}
+            className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98]"
           >
-            <Barcode className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-            <span className="hidden xs:inline">{strings.products.scanCode}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenAddProduct ? onOpenAddProduct() : setShowAddModal(true)}
-            className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-md transition-all flex items-center gap-1.5 btn-3d-brand"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{strings.products.addProduct}</span>
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{strings.products.addProduct}</span>
           </button>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-white dark:bg-slate-800 p-3 sm:p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm space-y-2.5 card-3d">
-        <div className="flex flex-col sm:flex-row gap-2.5 items-center justify-between">
-          
-          {/* Search Box */}
-          <div className="relative w-full sm:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      {/* 2. Search Bar (with inline camera scan) + View Toggle + Single-Row Category Strip */}
+      <div className="app-card p-3 sm:p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          {/* Search Input with embedded Barcode Scanner trigger */}
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={strings.products.searchPlaceholder}
-              className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-900/50 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full min-h-[44px] pl-10 pr-20 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
-          </div>
-
-          {/* View Mode Toggle */}
-          <div className="flex items-center space-x-1 self-end sm:self-auto bg-slate-100 dark:bg-slate-900/50 p-0.5 rounded-md border border-slate-200 dark:border-slate-700">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded text-xs transition-colors ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-300 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-              }`}
-              title="Grid View"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded text-xs transition-colors ${
-                viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-300 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-              }`}
-              title="Table View"
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition-colors border ${
-                selectedCategory === cat
-                  ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-750 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Product Display List */}
-      {products.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-8 sm:p-12 text-center max-w-xl mx-auto shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-4 border border-emerald-100 dark:border-emerald-900/60">
-            <Package className="w-8 h-8" />
-          </div>
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-            No products in your store yet
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto leading-relaxed">
-            Your store is ready! Add your products to track real-time stock levels, monitor expiry dates, and ring up sales at the billing counter.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-            {onOpenImportSheet && (
+            <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="Clear search"
+                  className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
               <button
-                onClick={onOpenImportSheet}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center gap-2 shadow-sm"
+                type="button"
+                onClick={() => setShowBarcodeScanner(true)}
+                aria-label={strings.products.scanCode}
+                title={strings.products.scanCode}
+                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 flex items-center gap-1 text-xs font-bold transition-colors"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-                <span>Import Excel / CSV Sheet</span>
+                <Barcode className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{strings.products.scanCode}</span>
               </button>
-            )}
+            </div>
+          </div>
+
+          {/* Grid / Table Switcher (Desktop & Tablet) */}
+          <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
             <button
-              onClick={() => setShowAddModal(true)}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 flex items-center justify-center gap-2 btn-3d-brand shadow-md"
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-label={strings.products.gridView}
+              aria-pressed={viewMode === 'grid'}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+              title={strings.products.gridView}
             >
-              <Plus className="w-4 h-4" />
-              <span>Add First Product</span>
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-label={strings.products.tableView}
+              aria-pressed={viewMode === 'table'}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+              title={strings.products.tableView}
+            >
+              <List className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
-      ) : filteredProducts.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-8 text-center">
-          <Tag className="w-10 h-10 text-slate-400 mx-auto mb-2" />
-          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">No products match your search</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-            Try adjusting your search query or reset the category filter to view all items.
-          </p>
-        </div>
-      ) : viewMode === 'grid' ? (
-        /* GRID VIEW */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filteredProducts.map((product) => {
-            const earliest = getEarliestExpiry(product.id);
-            const isLowStock = product.currentStock <= product.minStockThreshold;
 
+        {/* Single-Row Horizontally Scrollable Category Filter Chips */}
+        <div
+          role="tablist"
+          aria-label="Product Categories"
+          className="flex items-center flex-nowrap gap-1.5 overflow-x-auto pb-0.5 scrollbar-none snap-x"
+        >
+          {categories.map((cat) => {
+            const active = selectedCategory === cat;
             return (
-              <div
-                key={product.id}
-                onClick={() => setSelectedProduct(product)}
-                className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-3.5 card-3d-hover hover:border-brand-500/50 cursor-pointer flex flex-col justify-between group"
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(cat)}
+                className={`snap-start px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all border min-h-[36px] ${
+                  active
+                    ? 'bg-slate-900 dark:bg-emerald-600 text-white border-slate-900 dark:border-emerald-600 shadow-xs'
+                    : 'bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-md">
-                      {product.category}
-                    </span>
-                    {getExpiryBadge(earliest?.expiryDate)}
-                  </div>
-
-                  <h3 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                    {product.name}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    {product.brand} {product.barcode ? `• #${product.barcode.slice(-5)}` : ''}
-                  </p>
-
-                  {/* Visual Shelf Life Remaining Bar */}
-                  {getShelfLifeBar(earliest?.expiryDate)}
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">{strings.products.currentStock}</span>
-                    <span className={`font-bold ${isLowStock ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'}`}>
-                      {product.currentStock} {product.unit}
-                    </span>
-                  </div>
-
-                  <div className="text-right">
-                    <span className="text-[10px] text-slate-400 block">{strings.products.sellingPrice}</span>
-                    <span className="font-bold text-xs sm:text-sm text-brand-600 dark:text-brand-400">
-                      {currency}{product.sellingPrice.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              </div>
+                {cat === 'All' ? strings.products.allCategories : cat}
+              </button>
             );
           })}
         </div>
-      ) : (
-        /* TABLE VIEW */
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
-                <tr>
-                  <th className="px-3.5 py-2.5">{strings.inventory.tableProduct}</th>
-                  <th className="px-3.5 py-2.5">{strings.inventory.tableCategory}</th>
-                  <th className="px-3.5 py-2.5">{strings.products.barcode}</th>
-                  <th className="px-3.5 py-2.5">{strings.products.currentStock}</th>
-                  <th className="px-3.5 py-2.5">{strings.products.costPrice}</th>
-                  <th className="px-3.5 py-2.5">{strings.products.sellingPrice}</th>
-                  <th className="px-3.5 py-2.5">{strings.products.earliestExpiry}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                {filteredProducts.map((product) => {
-                  const earliest = getEarliestExpiry(product.id);
-                  const isLowStock = product.currentStock <= product.minStockThreshold;
+      </div>
 
-                  return (
-                    <tr
-                      key={product.id}
-                      onClick={() => setSelectedProduct(product)}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
-                    >
-                      <td className="px-3.5 py-2.5">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">
-                          {product.name}
-                        </div>
-                        <div className="text-[11px] text-slate-400">{product.brand}</div>
-                      </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">
-                        {product.category}
-                      </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-slate-400">
-                        {product.barcode || '-'}
-                      </td>
-                      <td className="px-3.5 py-2.5">
-                        <span className={`font-bold ${isLowStock ? 'text-amber-600' : 'text-slate-800 dark:text-slate-200'}`}>
-                          {product.currentStock} {product.unit}
-                        </span>
-                      </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">
-                        {currency}{product.costPrice.toFixed(2)}
-                      </td>
-                      <td className="px-3.5 py-2.5 font-bold text-brand-600 dark:text-brand-400">
-                        {currency}{product.sellingPrice.toFixed(2)}
-                      </td>
-                      <td className="px-3.5 py-2.5">
-                        {earliest ? getExpiryBadge(earliest.expiryDate) : '-'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {/* 3. Catalog Display */}
+      {products.length === 0 ? (
+        <div className="app-card p-6 sm:p-10 text-center max-w-xl mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 border border-emerald-200/80 dark:border-emerald-900/60">
+            <Package className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
+            {strings.products.emptyTitle}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto leading-relaxed">
+            {strings.products.emptyDesc}
+          </p>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 mt-6">
+            <button
+              type="button"
+              onClick={() => (onOpenAddProduct ? onOpenAddProduct() : setShowAddModal(true))}
+              className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 flex items-center justify-center gap-2 shadow-sm"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{strings.products.addProduct}</span>
+            </button>
+            {onOpenImportSheet && (
+              <button
+                type="button"
+                onClick={onOpenImportSheet}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-brand-600" aria-hidden="true" />
+                <span>{strings.products.importSheet}</span>
+              </button>
+            )}
+            {onLoadDemoData && (
+              <button
+                type="button"
+                onClick={onLoadDemoData}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                <span>Load Demo Store</span>
+              </button>
+            )}
           </div>
         </div>
+      ) : filteredProducts.length === 0 ? (
+        <div className="app-card p-8 text-center">
+          <Tag className="w-10 h-10 text-slate-400 mx-auto mb-2" aria-hidden="true" />
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            No products match your search
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            Try another keyword or clear your category filter.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchTerm('');
+              setSelectedCategory('All');
+            }}
+            className="mt-4 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900"
+          >
+            Show All Items
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Mobile & Card Grid View (Always used on < md; used on md+ when viewMode === 'grid') */}
+          <div
+            className={`${
+              viewMode === 'table' ? 'grid md:hidden' : 'grid'
+            } grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4`}
+          >
+            {filteredProducts.map((product) => {
+              const earliest = getEarliestExpiry(product.id);
+              const isLowStock = product.currentStock <= product.minStockThreshold;
+              const isOut = product.currentStock === 0;
+
+              return (
+                <button
+                  key={product.id}
+                  type="button"
+                  onClick={() => setSelectedProduct(product)}
+                  className="app-card-interactive p-4 text-left flex flex-col justify-between group w-full"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md truncate max-w-[55%]">
+                        {product.category}
+                      </span>
+                      {getExpiryBadge(earliest?.expiryDate)}
+                    </div>
+
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
+                          {product.name}
+                        </h3>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                          {product.brand || 'General'}
+                          {product.barcode ? ` • #${product.barcode.slice(-6)}` : ''}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-base font-extrabold text-brand-700 dark:text-emerald-400 num-tabular">
+                          {currency}{product.sellingPrice.toFixed(0)}
+                        </div>
+                        <div className="text-[10px] text-slate-400 num-tabular">
+                          Cost {currency}{product.costPrice.toFixed(0)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {getShelfLifeBar(earliest?.expiryDate)}
+                  </div>
+
+                  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">Stock:</span>
+                      <span
+                        className={`font-bold num-tabular ${
+                          isOut
+                            ? 'text-red-600 dark:text-red-400'
+                            : isLowStock
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-slate-800 dark:text-slate-200'
+                        }`}
+                      >
+                        {product.currentStock} {product.unit}
+                      </span>
+                    </div>
+
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 group-hover:text-brand-600 dark:group-hover:text-emerald-400">
+                      <span>{strings.products.detailsLabel}</span>
+                      <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table View (hidden on mobile < md) */}
+          {viewMode === 'table' && (
+            <div className="hidden md:block app-card overflow-hidden">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Product Catalog Table"
+                className="overflow-x-auto max-h-[68vh]"
+              >
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th className="px-4 py-3">{strings.inventory.tableProduct}</th>
+                      <th className="px-4 py-3">{strings.inventory.tableCategory}</th>
+                      <th className="px-4 py-3">{strings.products.barcode}</th>
+                      <th className="px-4 py-3">{strings.products.currentStock}</th>
+                      <th className="px-4 py-3">{strings.products.costPrice}</th>
+                      <th className="px-4 py-3">{strings.products.sellingPrice}</th>
+                      <th className="px-4 py-3">{strings.products.earliestExpiry}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredProducts.map((product) => {
+                      const earliest = getEarliestExpiry(product.id);
+                      const isLowStock = product.currentStock <= product.minStockThreshold;
+
+                      return (
+                        <tr
+                          key={product.id}
+                          onClick={() => setSelectedProduct(product)}
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+                        >
+                          <td className="px-4 py-3">
+                            <div className="font-bold text-slate-900 dark:text-slate-100">
+                              {product.name}
+                            </div>
+                            <div className="text-[11px] text-slate-400">{product.brand}</div>
+                          </td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                            {product.category}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-slate-500">
+                            {product.barcode || '-'}
+                          </td>
+                          <td className="px-4 py-3 num-tabular">
+                            <span
+                              className={`font-bold ${
+                                isLowStock
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-slate-800 dark:text-slate-200'
+                              }`}
+                            >
+                              {product.currentStock} {product.unit}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-400 num-tabular">
+                            {currency}{product.costPrice.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-3 font-bold text-brand-700 dark:text-emerald-400 num-tabular">
+                            {currency}{product.sellingPrice.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-3">
+                            {earliest ? getExpiryBadge(earliest.expiryDate) : '-'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
-      {/* Add Product Modal */}
+      {/* Local Add Product Modal fallback */}
       <AddProductModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
@@ -445,7 +580,7 @@ export const ProductList: React.FC<ProductListProps> = ({
         onSave={onAddProduct}
       />
 
-      {/* Barcode Scanner Modal (for quick product lookup or scan) */}
+      {/* Camera Barcode Scanner */}
       <BarcodeScannerModal
         isOpen={showBarcodeScanner}
         onClose={() => setShowBarcodeScanner(false)}
@@ -457,10 +592,10 @@ export const ProductList: React.FC<ProductListProps> = ({
             setSelectedProduct(found);
           }
         }}
-        title="Scan Barcode to Find or Add Product"
+        title="Scan Barcode to Find Product"
       />
 
-      {/* Product Detail Modal */}
+      {/* Product Detail Sheet */}
       <ProductDetailModal
         isOpen={!!selectedProduct}
         onClose={() => setSelectedProduct(null)}

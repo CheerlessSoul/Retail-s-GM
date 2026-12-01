@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { db } from './db';
 import { initializeDatabase, loadSampleDemoData } from './db/seedData';
 import { sound } from './services/soundService';
-import type { 
-  Product, 
-  ProductBatch, 
-  StockHistory, 
-  SaleTransaction, 
-  ShopSettings, 
+import type {
+  Product,
+  ProductBatch,
+  StockHistory,
+  SaleTransaction,
+  ShopSettings,
   ActiveTab,
-  StockChangeType 
+  StockChangeType,
 } from './types';
 import { Navbar } from './components/layout/Navbar';
 import { ProductList } from './components/products/ProductList';
@@ -68,7 +68,6 @@ export const App: React.FC = () => {
     return saved !== null ? saved === 'true' : true;
   });
 
-  // Hardware USB/Bluetooth laser barcode scanner listener
   useHardwareScanner({
     enabled: true,
     onScan: (scannedBarcode) => {
@@ -87,7 +86,11 @@ export const App: React.FC = () => {
           setIsPosOpen(true);
         }
       } else {
-        addToast('Scanner: Barcode Detected', `Code: ${scannedBarcode} (Not in store catalog)`, 'info');
+        addToast(
+          'Scanner: Barcode Detected',
+          `Code: ${scannedBarcode} (Not in store catalog)`,
+          'info'
+        );
       }
     },
   });
@@ -116,7 +119,6 @@ export const App: React.FC = () => {
     );
   };
 
-  // Keyboard shortcut: Space or F2 opens POS register when not typing in an input
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -131,13 +133,24 @@ export const App: React.FC = () => {
       if (e.key === ' ' || e.key === 'F2') {
         e.preventDefault();
         setIsPosOpen(true);
+      } else if (e.key === 'Escape') {
+        setIsPosOpen(false);
+        setIsSettingsOpen(false);
+        setIsAddProductOpen(false);
+        setIsImportSheetOpen(false);
+        setIsImportSoldSheetOpen(false);
+        setIsScannerHubOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const addToast = (title: string, message?: string, type: 'success' | 'error' | 'info' = 'success') => {
+  const addToast = (
+    title: string,
+    message?: string,
+    type: 'success' | 'error' | 'info' = 'success'
+  ) => {
     const newToast: ToastMessage = {
       id: `toast_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       title,
@@ -151,7 +164,6 @@ export const App: React.FC = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Initialize and load data from Dexie IndexedDB
   const refreshData = async () => {
     try {
       await initializeDatabase();
@@ -163,7 +175,6 @@ export const App: React.FC = () => {
         db.settings.toArray(),
       ]);
 
-      // Auto-sanitize: remove any accidentally imported spreadsheet header/metadata rows
       const junkProducts = allProducts.filter((p) => {
         const lower = p.name.toLowerCase();
         return (
@@ -211,7 +222,6 @@ export const App: React.FC = () => {
           setLanguage(safeSettings.language);
         }
 
-        // First-time onboarding trigger if shop has not been named or onboarded
         if (!safeSettings.isOnboarded || !safeSettings.shopName) {
           setIsSetupModalOpen(true);
         }
@@ -235,13 +245,16 @@ export const App: React.FC = () => {
     }
   };
 
-  
   const handleLoadDemoData = async () => {
     setIsLoading(true);
     try {
       await loadSampleDemoData();
       await refreshData();
-      addToast('Demo Store Loaded!', 'Realistic grocery products, expiries, and hisab metrics are active.', 'success');
+      addToast(
+        'Demo Store Loaded!',
+        'Realistic grocery products, expiries, and hisab metrics are active.',
+        'success'
+      );
     } catch (err) {
       addToast('Failed to load demo', err instanceof Error ? err.message : 'Unknown error', 'error');
     } finally {
@@ -257,7 +270,6 @@ export const App: React.FC = () => {
     await db.settings.put(updated);
   };
 
-  // Compute live alert counts with date-safe local parsing
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -274,12 +286,15 @@ export const App: React.FC = () => {
     return diff > 0 && diff <= (settings.urgentExpiryDays || 7);
   }).length;
 
-  // Saleable stock only: expired batches do not mask low-stock conditions
   const lowStockCount = products.filter((p) => {
-    const prodBatches = batches.filter((b) => b.productId === p.id && b.quantity > 0 && b.status !== 'disposed');
+    const prodBatches = batches.filter(
+      (b) => b.productId === p.id && b.quantity > 0 && b.status !== 'disposed'
+    );
     const freshStock = prodBatches.reduce((sum, b) => {
       const exp = db.parseLocalDate(b.expiryDate);
-      return Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) > 0 ? sum + b.quantity : sum;
+      return Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) > 0
+        ? sum + b.quantity
+        : sum;
     }, 0);
     return freshStock <= p.minStockThreshold;
   }).length;
@@ -287,24 +302,28 @@ export const App: React.FC = () => {
   const freshCount = batches.filter((b) => {
     if (b.quantity <= 0 || b.status === 'disposed') return false;
     const exp = db.parseLocalDate(b.expiryDate);
-    return Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) > (settings.urgentExpiryDays || 7);
+    return (
+      Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) >
+      (settings.urgentExpiryDays || 7)
+    );
   }).length;
 
-  const atRiskValue = batches.filter((b) => {
-    if (b.quantity <= 0 || b.status === 'disposed') return false;
-    const exp = db.parseLocalDate(b.expiryDate);
-    const diff = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    return diff > 0 && diff <= (settings.urgentExpiryDays || 7);
-  }).reduce((acc, b) => {
-    const p = products.find((prod) => prod.id === b.productId);
-    return acc + (p ? p.sellingPrice * b.quantity : 0);
-  }, 0);
+  const atRiskValue = batches
+    .filter((b) => {
+      if (b.quantity <= 0 || b.status === 'disposed') return false;
+      const exp = db.parseLocalDate(b.expiryDate);
+      const diff = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      return diff > 0 && diff <= (settings.urgentExpiryDays || 7);
+    })
+    .reduce((acc, b) => {
+      const p = products.find((prod) => prod.id === b.productId);
+      return acc + (p ? p.sellingPrice * b.quantity : 0);
+    }, 0);
 
   const handleCompleteSetup = async (
     newSettings: ShopSettings,
     nextAction?: 'import_sheet' | 'add_product' | 'dashboard'
   ) => {
-    // If the database has leftover mock data from previous demo, clear it so store starts fresh
     if (!settings.isOnboarded && products.length > 0) {
       await db.clearAllStoreData();
     }
@@ -317,12 +336,17 @@ export const App: React.FC = () => {
     setIsSetupModalOpen(false);
     await refreshData();
 
-    addToast(`Welcome to ${newSettings.shopName}!`, 'Your store profile is set up successfully.', 'success');
+    addToast(
+      `Welcome to ${newSettings.shopName}!`,
+      'Your store profile is set up successfully.',
+      'success'
+    );
 
     if (nextAction === 'import_sheet') {
       setIsImportSheetOpen(true);
     } else if (nextAction === 'add_product') {
       setActiveTab('products');
+      setIsAddProductOpen(true);
     }
   };
 
@@ -343,7 +367,6 @@ export const App: React.FC = () => {
     addToast('Import Complete', `Added ${items.length} products to your store`, 'success');
   };
 
-  // DB Handlers with Interactive Feedback Toasts
   const handleAddProduct = async (productData: {
     name: string;
     brand: string;
@@ -378,7 +401,11 @@ export const App: React.FC = () => {
       }
     );
     await refreshData();
-    addToast('Product Added', `${productData.name} saved with batch ${productData.batchNumber}`, 'success');
+    addToast(
+      'Product Added',
+      `${productData.name} saved with batch ${productData.batchNumber}`,
+      'success'
+    );
   };
 
   const handleAddBatch = async (
@@ -393,7 +420,11 @@ export const App: React.FC = () => {
   ) => {
     await db.addBatchToProduct(productId, batchData);
     await refreshData();
-    addToast('Batch Added', `Batch ${batchData.batchNumber} added with ${batchData.quantity} units`, 'success');
+    addToast(
+      'Batch Added',
+      `Batch ${batchData.batchNumber} added with ${batchData.quantity} units`,
+      'success'
+    );
   };
 
   const handleUpdateProduct = async (updatedProduct: Product) => {
@@ -430,7 +461,11 @@ export const App: React.FC = () => {
       updatedAt: new Date().toISOString(),
     });
     await refreshData();
-    addToast('Clearance Price Set', `Selling price updated to ${settings.currency}${newSellingPrice}`, 'success');
+    addToast(
+      'Clearance Price Set',
+      `Selling price updated to ${settings.currency}${newSellingPrice}`,
+      'success'
+    );
   };
 
   const handleAdjustStock = async (
@@ -442,7 +477,11 @@ export const App: React.FC = () => {
   ) => {
     await db.adjustStock(productId, batchId, quantityDelta, type, reason);
     await refreshData();
-    addToast('Stock Adjusted', `Stock delta: ${quantityDelta > 0 ? '+' : ''}${quantityDelta} (${reason})`, 'info');
+    addToast(
+      'Stock Adjusted',
+      `Stock delta: ${quantityDelta > 0 ? '+' : ''}${quantityDelta} (${reason})`,
+      'info'
+    );
   };
 
   const handleProcessSale = async (
@@ -452,7 +491,11 @@ export const App: React.FC = () => {
   ) => {
     const sale = await db.processSale(cart, paymentMethod, customerName);
     await refreshData();
-    addToast(`Sale Complete (#${sale.receiptNumber})`, `Total: ${settings.currency}${sale.totalAmount.toFixed(2)} via ${paymentMethod.toUpperCase()}`, 'success');
+    addToast(
+      `Sale Complete (#${sale.receiptNumber})`,
+      `Total: ${settings.currency}${sale.totalAmount.toFixed(2)} via ${paymentMethod.toUpperCase()}`,
+      'success'
+    );
     return sale;
   };
 
@@ -464,18 +507,27 @@ export const App: React.FC = () => {
     addToast('Settings Saved', 'Shop preferences updated successfully', 'success');
   };
 
+  const anyModalOpen =
+    isPosOpen ||
+    isSettingsOpen ||
+    isSetupModalOpen ||
+    isImportSheetOpen ||
+    isImportSoldSheetOpen ||
+    isScannerHubOpen ||
+    isAddProductOpen;
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0b1320] flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
+      <div className="min-h-dvh bg-[#f4f6f8] dark:bg-[#0b1117] flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
         <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-semibold tracking-wide">Loading Retail's GM...</p>
+        <p className="text-sm font-bold tracking-wide">Loading Retail's GM...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0b1320] text-slate-900 dark:text-slate-100">
-      {/* Universal Navigation Header */}
+    <div className="min-h-dvh flex flex-col bg-[#f4f6f8] dark:bg-[#0b1117] text-slate-900 dark:text-slate-100">
+      {/* Unified App Shell Navigation (Desktop Sidebar + Mobile Header & Bottom Dock) */}
       <Navbar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -487,75 +539,88 @@ export const App: React.FC = () => {
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenScannerHub={() => setIsScannerHubOpen(true)}
         onOpenGuide={() => setActiveTab('guide')}
+        onOpenImportSheet={() => setIsImportSheetOpen(true)}
+        onOpenImportSoldSheet={() => setIsImportSoldSheetOpen(true)}
         theme={settings.theme}
         onToggleTheme={handleToggleTheme}
         shopName={settings.shopName}
       />
 
-      {/* Main Responsive Content Shell */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 md:pb-12 space-y-6">
-        {/* Store Customer Safety Banner */}
-        {activeTab === 'products' && (
-          <ProductList
-            products={products}
-            batches={batches}
-            currency={settings.currency}
-            onAddProduct={handleAddProduct}
-            onAddBatch={handleAddBatch}
-            onUpdateProduct={handleUpdateProduct}
-            onDeleteProduct={handleDeleteProduct}
-            onOpenImportSheet={() => setIsImportSheetOpen(true)}
-            onOpenAddProduct={() => setIsAddProductOpen(true)}
-          />
-        )}
+      {/* Responsive Workspace Shell */}
+      <main className="flex-1 lg:pl-64 pb-24 lg:pb-10">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
+          {activeTab === 'products' && products.length > 0 && (
+            <StoreSafetyBanner
+              expiredCount={expiredCount}
+              urgentCount={urgentExpiryCount}
+              freshCount={freshCount}
+              atRiskValue={atRiskValue}
+              currency={settings.currency}
+              onOpenExpiryTab={() => setActiveTab('expiry')}
+            />
+          )}
 
-        {activeTab === 'expiry' && (
-          <ExpiryDashboard
-            products={products}
-            batches={batches}
-            currency={settings.currency}
-            onDisposeBatch={handleDisposeBatch}
-            onClearanceBatch={handleClearanceBatch}
-          />
-        )}
+          {activeTab === 'products' && (
+            <ProductList
+              products={products}
+              batches={batches}
+              currency={settings.currency}
+              onAddProduct={handleAddProduct}
+              onAddBatch={handleAddBatch}
+              onUpdateProduct={handleUpdateProduct}
+              onDeleteProduct={handleDeleteProduct}
+              onOpenImportSheet={() => setIsImportSheetOpen(true)}
+              onOpenAddProduct={() => setIsAddProductOpen(true)}
+              onLoadDemoData={products.length === 0 ? handleLoadDemoData : undefined}
+            />
+          )}
 
-        {activeTab === 'inventory' && (
-          <InventoryDashboard
-            products={products}
-            batches={batches}
-            stockHistory={stockHistory}
-            currency={settings.currency}
-            onAdjustStock={handleAdjustStock}
-            onAddBatch={handleAddBatch}
-          />
-        )}
+          {activeTab === 'expiry' && (
+            <ExpiryDashboard
+              products={products}
+              batches={batches}
+              currency={settings.currency}
+              onDisposeBatch={handleDisposeBatch}
+              onClearanceBatch={handleClearanceBatch}
+            />
+          )}
 
-        {activeTab === 'analytics' && (
-          <AnalyticsDashboard
-            sales={sales}
-            products={products}
-            batches={batches}
-            currency={settings.currency}
-            onOpenImportSoldSheet={() => setIsImportSoldSheetOpen(true)}
-            onOpenScannerHub={() => setIsScannerHubOpen(true)}
-          />
-        )}
+          {activeTab === 'inventory' && (
+            <InventoryDashboard
+              products={products}
+              batches={batches}
+              stockHistory={stockHistory}
+              currency={settings.currency}
+              onAdjustStock={handleAdjustStock}
+              onAddBatch={handleAddBatch}
+            />
+          )}
 
-        {activeTab === 'guide' && (
-          <UserGuidePage
-            onBack={() => setActiveTab('products')}
-            onOpenPos={() => setIsPosOpen(true)}
-            onOpenScannerHub={() => setIsScannerHubOpen(true)}
-            onOpenImportSoldSheet={() => setIsImportSoldSheetOpen(true)}
-            onOpenAddProduct={() => setIsAddProductOpen(true)}
-            onOpenImportCatalogSheet={() => setIsImportSheetOpen(true)}
-            currency={settings.currency}
-          />
-        )}
+          {activeTab === 'analytics' && (
+            <AnalyticsDashboard
+              sales={sales}
+              products={products}
+              batches={batches}
+              currency={settings.currency}
+              onOpenImportSoldSheet={() => setIsImportSoldSheetOpen(true)}
+              onOpenScannerHub={() => setIsScannerHubOpen(true)}
+            />
+          )}
+
+          {activeTab === 'guide' && (
+            <UserGuidePage
+              onBack={() => setActiveTab('products')}
+              onOpenPos={() => setIsPosOpen(true)}
+              onOpenScannerHub={() => setIsScannerHubOpen(true)}
+              onOpenImportSoldSheet={() => setIsImportSoldSheetOpen(true)}
+              onOpenAddProduct={() => setIsAddProductOpen(true)}
+              onOpenImportCatalogSheet={() => setIsImportSheetOpen(true)}
+              currency={settings.currency}
+            />
+          )}
+        </div>
       </main>
 
-      
-      {/* Global Add Product Modal */}
       {isAddProductOpen && (
         <AddProductModal
           isOpen={isAddProductOpen}
@@ -565,7 +630,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Quick Sale / POS Modal */}
       {isPosOpen && (
         <QuickSaleModal
           isOpen={isPosOpen}
@@ -586,7 +650,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Settings Modal */}
       {isSettingsOpen && (
         <SettingsModal
           isOpen={isSettingsOpen}
@@ -601,7 +664,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* First-Time Store Setup Onboarding Popup */}
       {isSetupModalOpen && (
         <StoreSetupModal
           isOpen={isSetupModalOpen}
@@ -610,7 +672,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Spreadsheet / Excel Product Import Modal */}
       {isImportSheetOpen && (
         <ImportSheetModal
           isOpen={isImportSheetOpen}
@@ -620,7 +681,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Spreadsheet / Excel Sold Products Import Modal */}
       {isImportSoldSheetOpen && (
         <ImportSoldSheetModal
           isOpen={isImportSoldSheetOpen}
@@ -631,7 +691,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Hardware Barcode Scanner & Sales Sync Hub */}
       {isScannerHubOpen && (
         <ScannerHardwareHubModal
           isOpen={isScannerHubOpen}
@@ -648,8 +707,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      
-      {/* Retail AI Copilot Floating Assistant */}
       <RetailAiAssistant
         products={products}
         batches={batches}
@@ -657,9 +714,9 @@ export const App: React.FC = () => {
         settings={settings}
         onNavigateTab={setActiveTab}
         onOpenPos={() => setIsPosOpen(true)}
+        hideTrigger={anyModalOpen}
       />
 
-      {/* Interactive Action Notifications */}
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
     </div>
   );

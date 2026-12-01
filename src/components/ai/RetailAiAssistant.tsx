@@ -1,24 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Bot, 
-  X, 
-  Send, 
-  Sparkles, 
-  RotateCcw, 
-  TrendingUp, 
-  Hourglass, 
-  Boxes, 
-  ShoppingBag, 
-  ChevronDown, 
+import {
+  Bot,
+  X,
+  Send,
+  Sparkles,
+  RotateCcw,
+  TrendingUp,
+  Hourglass,
+  Boxes,
+  ShoppingBag,
   ArrowRight,
-  MessageSquare
 } from 'lucide-react';
-import type { Product, ProductBatch, SaleTransaction, ShopSettings, ActiveTab } from '../../types';
+import type {
+  Product,
+  ProductBatch,
+  SaleTransaction,
+  ShopSettings,
+  ActiveTab,
+} from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { 
-  askRetailAi, 
-  buildStoreSnapshot, 
-  type ChatMessage 
+import {
+  askRetailAi,
+  buildStoreSnapshot,
+  type ChatMessage,
 } from '../../services/aiService';
 
 interface RetailAiAssistantProps {
@@ -28,6 +32,7 @@ interface RetailAiAssistantProps {
   settings: ShopSettings;
   onNavigateTab: (tab: ActiveTab) => void;
   onOpenPos: () => void;
+  hideTrigger?: boolean;
 }
 
 export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
@@ -37,6 +42,7 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
   settings,
   onNavigateTab,
   onOpenPos,
+  hideTrigger = false,
 }) => {
   const { language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
@@ -45,12 +51,12 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Initialize welcome message when opened if thread is empty
   useEffect(() => {
     if (messages.length === 0) {
-      const welcomeText = language === 'hi'
-        ? `नमस्ते! मैं आपका **Retail AI Copilot** हूँ।\n\nआप मुझसे आज की बिक्री, मुनाफे, जल्द एक्सपायर होने वाले सामान या कम स्टॉक के बारे में पूछ सकते हैं। नीचे दिए गए विकल्पों में से चुनें या अपना सवाल टाइप करें!`
-        : `Hello! I am your **Retail AI Copilot** for **${settings.shopName || 'your store'}**.\n\nAsk me anything about today's sales, profit margins, near-expiry batches, or low inventory. Tap a question below or type your own!`;
+      const welcomeText =
+        language === 'hi'
+          ? `नमस्ते! मैं आपका **Retail AI Copilot** हूँ।\n\nआप मुझसे आज की बिक्री, मुनाफे, जल्द एक्सपायर होने वाले सामान या कम स्टॉक के बारे में पूछ सकते हैं।`
+          : `Hello! I am your **Retail AI Copilot** for **${settings.shopName || 'your store'}**.\n\nAsk me about today's sales, profit margins, near-expiry batches, or low stock.`;
 
       setMessages([
         {
@@ -61,9 +67,8 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
         },
       ]);
     }
-  }, [language, settings.shopName]);
+  }, [language, settings.shopName, messages.length]);
 
-  // Auto-scroll chat to bottom
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -87,43 +92,39 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
 
     try {
       const snapshot = buildStoreSnapshot(products, batches, sales, settings);
-      const history = messages.map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
-      
-      const { text, actionTag } = await askRetailAi(
-        textToSend,
-        history,
-        snapshot,
-        language
-      );
+      const history = messages.map((m) => ({
+        role: m.role as 'user' | 'assistant',
+        content: m.content,
+      }));
 
-      const aiMsg: ChatMessage = {
-        id: `ai_${Date.now()}`,
-        role: 'assistant',
-        content: text,
-        timestamp: new Date().toISOString(),
-        actionTag,
-      };
+      const { text, actionTag } = await askRetailAi(textToSend, history, snapshot, language);
 
-      setMessages((prev) => [...prev, aiMsg]);
-    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai_${Date.now()}`,
+          role: 'assistant',
+          content: text,
+          timestamp: new Date().toISOString(),
+          actionTag,
+        },
+      ]);
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
           id: `ai_err_${Date.now()}`,
           role: 'assistant',
-          content: language === 'hi' 
-            ? 'क्षमा करें, उत्तर तैयार करने में समस्या आई। कृपया पुनः प्रयास करें।'
-            : 'Sorry, I encountered an issue preparing the response. Please try again.',
+          content:
+            language === 'hi'
+              ? 'क्षमा करें, उत्तर तैयार करने में समस्या आई। कृपया पुनः प्रयास करें।'
+              : 'Sorry, I encountered an issue preparing the response. Please try again.',
           timestamp: new Date().toISOString(),
         },
       ]);
     } finally {
       setIsThinking(false);
     }
-  };
-
-  const handleClearChat = () => {
-    setMessages([]);
   };
 
   const handleActionClick = (actionTag: string) => {
@@ -136,122 +137,138 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
     }
   };
 
-  const suggestedQuestions = language === 'hi' ? [
-    '📊 आज दुकान में कितनी बिक्री और मुनाफा हुआ?',
-    '⏳ कौन-कौन से सामान अगले 7 दिनों में एक्सपायर होंगे?',
-    '📦 किस सामान का स्टॉक खत्म होने वाला है?',
-    '💡 दुकान का मुनाफा बढ़ाने के लिए कोई सुझाव?',
-  ] : [
-    "📊 How much did we sell today and what's the net profit?",
-    "⏳ Which items are expiring within the next 7 days?",
-    "📦 Which products are low on stock and need reordering?",
-    "💡 How can I improve my store's profit margin this week?",
-  ];
+  const suggestedQuestions =
+    language === 'hi'
+      ? [
+          'आज कितनी बिक्री और मुनाफा हुआ?',
+          'अगले 7 दिनों में कौन से सामान एक्सपायर होंगे?',
+          'किस सामान का स्टॉक कम है?',
+          'मुनाफा बढ़ाने का सुझाव दें',
+        ]
+      : [
+          "How much did we sell today?",
+          'Which items expire in 7 days?',
+          'Which items need restocking?',
+          'Tips to improve profit margin',
+        ];
 
   const getActionLabel = (tag: string) => {
     switch (tag) {
       case 'expiry':
-        return { label: language === 'hi' ? 'एक्सपायरी नियंत्रण खोलें' : 'View Expiry Control', icon: Hourglass, color: 'text-orange-600 bg-orange-50 border-orange-200 dark:bg-orange-950/60 dark:border-orange-800' };
+        return {
+          label: language === 'hi' ? 'एक्सपायरी देखें' : 'View Expiry Control',
+          icon: Hourglass,
+          color:
+            'text-orange-700 bg-orange-50 border-orange-200 dark:bg-orange-950/60 dark:border-orange-800 dark:text-orange-300',
+        };
       case 'inventory':
-        return { label: language === 'hi' ? 'कम स्टॉक देखें' : 'View Low Stock List', icon: Boxes, color: 'text-blue-600 bg-blue-50 border-blue-200 dark:bg-blue-950/60 dark:border-blue-800' };
+        return {
+          label: language === 'hi' ? 'कम स्टॉक देखें' : 'View Low Stock',
+          icon: Boxes,
+          color:
+            'text-amber-700 bg-amber-50 border-amber-200 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-300',
+        };
       case 'analytics':
-        return { label: language === 'hi' ? 'मुनाफा और बिक्री चार्ट देखें' : 'View Sales & Profit Charts', icon: TrendingUp, color: 'text-emerald-600 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800' };
+        return {
+          label: language === 'hi' ? 'बिक्री चार्ट देखें' : 'View Profit Analytics',
+          icon: TrendingUp,
+          color:
+            'text-emerald-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300',
+        };
       case 'pos':
-        return { label: language === 'hi' ? 'गल्ला / बिल काउंटर खोलें' : 'Open Billing Counter (Space)', icon: ShoppingBag, color: 'text-brand-600 bg-brand-50 border-brand-200 dark:bg-brand-950/60 dark:border-brand-800' };
+        return {
+          label: language === 'hi' ? 'बिल काउंटर खोलें' : 'Open Billing Counter',
+          icon: ShoppingBag,
+          color:
+            'text-brand-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300',
+        };
       default:
-        return { label: 'Open Screen', icon: ArrowRight, color: 'text-slate-600 bg-slate-50 border-slate-200' };
+        return {
+          label: 'Open Screen',
+          icon: ArrowRight,
+          color: 'text-slate-700 bg-slate-50 border-slate-200',
+        };
     }
   };
 
   return (
     <>
-      {/* ======================================================== */}
-      {/* 1. FLOATING ACTION TRIGGER BUTTON (BOTTOM-RIGHT)         */}
-      {/* ======================================================== */}
-      {!isOpen && (
+      {/* Bottom-right small trigger icon */}
+      {!isOpen && !hideTrigger && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 max-md:bottom-20 max-md:right-4 z-40 p-3 sm:px-4 sm:py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white shadow-xl hover:shadow-2xl transition-all duration-200 flex items-center gap-2 group active:scale-95 border-2 border-white dark:border-slate-800 cursor-pointer"
-          title="Ask Retail AI Copilot (Live Store Intelligence)"
+          aria-label="Ask Retail AI Copilot"
+          title="Ask Retail AI Copilot"
+          className="fixed bottom-[76px] right-4 lg:bottom-6 lg:right-6 z-40 w-12 h-12 sm:w-auto sm:h-11 sm:px-4 rounded-full bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 ring-2 ring-white dark:ring-[#131b24]"
         >
           <div className="relative">
-            <Bot className="w-5 h-5 sm:w-5 sm:h-5 transition-transform group-hover:scale-110" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
+            <Bot className="w-5 h-5" aria-hidden="true" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
-          <span className="hidden sm:inline font-bold text-xs tracking-tight">
-            Ask Retail AI
-          </span>
-          <span className="text-[10px] bg-white/20 px-1.5 py-0.2 rounded font-semibold hidden lg:inline">
-            Copilot
-          </span>
+          <span className="hidden sm:inline font-bold text-xs tracking-tight">Ask AI</span>
         </button>
       )}
 
-      {/* ======================================================== */}
-      {/* 2. SLIDE-UP FLOATING CHAT WINDOW                         */}
-      {/* ======================================================== */}
+      {/* Responsive Chat Window (Full screen on mobile, docked bottom-right card on sm+) */}
       {isOpen && (
-        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 max-md:bottom-16 max-md:right-2 z-50 w-[95vw] sm:w-[420px] h-[580px] max-h-[85vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 transition-all">
-          
-          {/* Header Bar */}
-          <div className="px-4 py-3 bg-gradient-to-r from-brand-600 to-emerald-700 text-white flex items-center justify-between shrink-0 shadow-sm">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center font-black text-white shrink-0 shadow-sm">
-                <Bot className="w-4 h-4 text-white" />
+        <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-dvh sm:h-[580px] sm:max-h-[84dvh] bg-white dark:bg-[#131b24] sm:border border-slate-200 dark:border-slate-800 sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden modal-backdrop">
+          {/* Header */}
+          <div className="px-4 py-3 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between shrink-0 pt-safe">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
+                <Bot className="w-4.5 h-4.5 text-white" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-xs sm:text-sm tracking-tight leading-none">
-                    Retail AI Copilot
-                  </h3>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-emerald-500/80 text-white">
+                  <h3 className="font-bold text-sm leading-none">Retail AI Copilot</h3>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                     Live
                   </span>
                 </div>
-                <p className="text-[10px] text-white/80 mt-0.5 truncate max-w-[200px]">
-                  {settings.shopName || 'Store Manager'} • OpenRouter Free
+                <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                  {settings.shopName || 'Store Assistant'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <button
-                onClick={handleClearChat}
-                className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-                title="Clear Chat History"
+                type="button"
+                onClick={() => setMessages([])}
+                aria-label="Reset Chat"
+                className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-                title="Minimize Chat"
+                aria-label="Close AI Chat"
+                className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Chat Messages Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/60 dark:bg-slate-950/40 text-xs">
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-[#0b1117]/60 text-xs">
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex flex-col ${
-                  msg.role === 'user' ? 'items-end' : 'items-start'
-                }`}
+                className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm whitespace-pre-wrap ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap shadow-xs ${
                     msg.role === 'user'
-                      ? 'bg-brand-600 text-white rounded-br-none'
-                      : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/80 rounded-bl-none'
+                      ? 'bg-brand-600 text-white rounded-br-sm'
+                      : 'bg-white dark:bg-[#131b24] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-bl-sm'
                   }`}
                 >
                   {msg.content}
                 </div>
 
-                {/* Embedded Interactive Action Button (if AI suggested a navigation) */}
                 {msg.actionTag && (
                   <div className="mt-1.5">
                     {(() => {
@@ -259,71 +276,79 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
                       const Icon = action.icon;
                       return (
                         <button
+                          type="button"
                           onClick={() => handleActionClick(msg.actionTag!)}
-                          className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer ${action.color}`}
+                          className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${action.color}`}
                         >
-                          <Icon className="w-3.5 h-3.5" />
+                          <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{action.label}</span>
-                          <ArrowRight className="w-3 h-3 ml-0.5" />
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
                         </button>
                       );
                     })()}
                   </div>
                 )}
 
-                <span className="text-[9px] text-slate-400 mt-0.5 px-1">
-                  {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                <span className="text-[10px] text-slate-400 mt-0.5 px-1">
+                  {new Date(msg.timestamp).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
                 </span>
               </div>
             ))}
 
-            {/* Thinking / Typing Animation */}
             {isThinking && (
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 w-fit">
-                <Sparkles className="w-3.5 h-3.5 text-brand-600 animate-spin" />
-                <span className="text-xs font-medium">Analyzing live store data...</span>
+              <div className="flex items-center gap-2 text-slate-500 bg-white dark:bg-[#131b24] px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 w-fit">
+                <Sparkles className="w-4 h-4 text-brand-600 animate-spin" aria-hidden="true" />
+                <span className="text-xs font-medium">Checking live store records...</span>
               </div>
             )}
 
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Suggested Quick Question Chips */}
-          <div className="px-3 py-2 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
+          {/* Suggestions */}
+          <div className="px-3 py-2 bg-white dark:bg-[#131b24] border-t border-slate-100 dark:border-slate-800 overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
             {suggestedQuestions.map((q, idx) => (
               <button
                 key={`sugg_${idx}`}
+                type="button"
                 disabled={isThinking}
                 onClick={() => handleSendMessage(q)}
-                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-300 text-[11px] whitespace-nowrap transition-colors border border-slate-200 dark:border-slate-700 disabled:opacity-50 shrink-0"
+                className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium whitespace-nowrap border border-slate-200 dark:border-slate-700 shrink-0"
               >
                 {q}
               </button>
             ))}
           </div>
 
-          {/* Input Box Footer */}
+          {/* Input */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0"
+            className="p-3 bg-white dark:bg-[#131b24] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0 pb-safe"
           >
             <input
               type="text"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
-              placeholder={language === 'hi' ? 'दुकान, बिक्री या स्टॉक के बारे में पूछें...' : 'Ask about sales, stock, expiries...'}
-              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-slate-400"
+              placeholder={
+                language === 'hi'
+                  ? 'बिक्री, मुनाफा या स्टॉक के बारे में पूछें...'
+                  : 'Ask about sales, stock, expiries...'
+              }
+              className="flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             <button
               type="submit"
+              aria-label="Send message"
               disabled={!inputQuery.trim() || isThinking}
-              className="p-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-xl transition-all shadow-sm shrink-0"
-              title="Send message"
+              className="w-11 h-11 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-xl flex items-center justify-center shrink-0"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4.5 h-4.5" aria-hidden="true" />
             </button>
           </form>
         </div>

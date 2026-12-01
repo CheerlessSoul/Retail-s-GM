@@ -1,19 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  TrendingUp, 
-  DollarSign, 
-  ShoppingBag, 
-  Award, 
-  Calendar, 
-  BarChart3, 
-  PieChart, 
+import {
+  TrendingUp,
+  DollarSign,
+  Award,
+  BarChart3,
+  PieChart,
   Boxes,
   Download,
   CheckCircle2,
   Receipt,
   Upload,
   Barcode,
-  FileSpreadsheet
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -52,16 +49,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   const { strings } = useLanguage();
   const [timeRange, setTimeRange] = useState<'today' | '7days' | 'month' | 'all'>('today');
 
-  // Filter sales based on selected timeRange
   const filteredSales = useMemo(() => {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
     return sales.filter((s) => {
       const saleDate = new Date(s.timestamp);
-      if (timeRange === 'today') {
-        return saleDate >= startOfToday;
-      }
+      if (timeRange === 'today') return saleDate >= startOfToday;
       if (timeRange === '7days') {
         const sevenDaysAgo = new Date();
         sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -72,19 +66,18 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
         return saleDate >= startOfMonth;
       }
-      return true; // 'all'
+      return true;
     });
   }, [sales, timeRange]);
 
-  // Aggregate Metrics for Selected Period
   const totalSalesRevenue = filteredSales.reduce((acc, s) => acc + s.totalAmount, 0);
   const totalCostExpenses = filteredSales.reduce((acc, s) => acc + s.totalCost, 0);
   const totalEstimatedProfit = filteredSales.reduce((acc, s) => acc + s.totalProfit, 0);
   const totalOrders = filteredSales.length;
   const avgOrderValue = totalOrders > 0 ? totalSalesRevenue / totalOrders : 0;
-  const profitMarginPercent = totalSalesRevenue > 0 ? Math.round((totalEstimatedProfit / totalSalesRevenue) * 100) : 0;
+  const profitMarginPercent =
+    totalSalesRevenue > 0 ? Math.round((totalEstimatedProfit / totalSalesRevenue) * 100) : 0;
 
-  // Always compute Today's live numbers for top summary banner
   const todayMetrics = useMemo(() => {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -95,22 +88,18 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     return { revenue, profit, bills };
   }, [sales]);
 
-  // Total Store Inventory Valuation
   const { totalInventoryValue, totalStockUnits } = useMemo(() => {
     let value = 0;
     let units = 0;
     batches.forEach((b) => {
       if (b.quantity <= 0 || b.status === 'disposed') return;
       const p = products.find((prod) => prod.id === b.productId);
-      if (p) {
-        value += p.sellingPrice * b.quantity;
-      }
+      if (p) value += p.sellingPrice * b.quantity;
       units += b.quantity;
     });
     return { totalInventoryValue: value, totalStockUnits: units };
   }, [batches, products]);
 
-  // Best-Selling Products aggregation
   const bestSellers = useMemo(() => {
     const map: Record<string, { name: string; quantity: number; revenue: number; profit: number }> = {};
 
@@ -135,9 +124,11 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       .slice(0, 5);
   }, [filteredSales]);
 
-  // Trend Data for Chart (grouped by date)
   const trendData = useMemo(() => {
-    const dateMap: Record<string, { date: string; displayDate: string; revenue: number; profit: number; cost: number }> = {};
+    const dateMap: Record<
+      string,
+      { date: string; displayDate: string; revenue: number; profit: number; cost: number }
+    > = {};
 
     filteredSales.forEach((sale) => {
       const d = new Date(sale.timestamp);
@@ -155,7 +146,6 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     return Object.values(dateMap).sort((a, b) => a.date.localeCompare(b.date));
   }, [filteredSales]);
 
-  // Category Distribution Data
   const categoryData = useMemo(() => {
     const catMap: Record<string, number> = {};
 
@@ -167,7 +157,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       });
     });
 
-    const colors = ['#059669', '#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#3B82F6', '#8B5CF6'];
+    const colors = ['#047857', '#10B981', '#0EA5E9', '#F59E0B', '#64748B', '#3B82F6'];
     return Object.entries(catMap).map(([name, value], i) => ({
       name,
       value,
@@ -177,7 +167,17 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 
   const handleExportSalesCsv = () => {
     if (filteredSales.length === 0) return;
-    const headers = ['Sale ID', 'Date & Time', 'Receipt #', 'Customer Name', 'Payment Method', 'Items Count', 'Total Sales Amount', 'Cost of Goods', 'Estimated Profit'];
+    const headers = [
+      'Sale ID',
+      'Date & Time',
+      'Receipt #',
+      'Customer Name',
+      'Payment Method',
+      'Items Count',
+      'Total Sales Amount',
+      'Cost of Goods',
+      'Estimated Profit',
+    ];
     const rows = filteredSales.map((s) => [
       `"${s.id}"`,
       `"${new Date(s.timestamp).toLocaleString('en-IN')}"`,
@@ -189,118 +189,138 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       s.totalCost.toFixed(2),
       s.totalProfit.toFixed(2),
     ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `retails_gm_sales_report_${timeRange}_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
+    link.href = url;
+    link.download = `retails_gm_sales_report_${timeRange}_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
-    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const getTimeRangeLabel = () => {
     switch (timeRange) {
-      case 'today': return strings.analytics.rangeToday;
-      case '7days': return strings.analytics.range7days;
-      case 'month': return strings.analytics.rangeMonth;
-      case 'all': return strings.analytics.rangeAll;
+      case 'today':
+        return strings.analytics.rangeToday;
+      case '7days':
+        return strings.analytics.range7days;
+      case 'month':
+        return strings.analytics.rangeMonth;
+      case 'all':
+        return strings.analytics.rangeAll;
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. Header & Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-            {strings.analytics.title}
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {strings.analytics.subtitle}
-          </p>
-        </div>
+    <div className="space-y-4 sm:space-y-5">
+      {/* 1. Structured Header, Timeframe Bar & Quick Sync Actions */}
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+              {strings.analytics.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              {strings.analytics.subtitle}
+            </p>
+          </div>
 
-        {/* Action Controls & Time Filters */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          {onOpenImportSoldSheet && (
-            <button
-              onClick={onOpenImportSoldSheet}
-              title="Drop or Import Excel/CSV Sheet of Sold Items"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-bold btn-3d-brand shadow-sm transition-all"
-            >
-              <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{strings.analytics.importSoldSheet || 'Drop Sold Sheet (Excel/CSV)'}</span>
-            </button>
-          )}
-
-          {onOpenScannerHub && (
-            <button
-              onClick={onOpenScannerHub}
-              title="Connect Barcode Scanner and External Sales Record"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 btn-3d-secondary text-xs font-semibold shadow-sm transition-all"
-            >
-              <Barcode className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-              <span>{strings.analytics.connectScanner || 'Connect Scanner & Sync'}</span>
-            </button>
-          )}
-
-          <button
-            onClick={handleExportSalesCsv}
-            disabled={filteredSales.length === 0}
-            title="Download Sales & Profit Report as CSV"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 btn-3d-secondary text-xs disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+          {/* Balanced Segmented Time Period Switcher */}
+          <div
+            role="tablist"
+            aria-label="Analytics Time Range"
+            className="grid grid-cols-4 sm:inline-flex items-center gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-            <span className="font-semibold">{strings.analytics.exportCsv}</span>
-          </button>
-
-          {/* Time Filter Tabs */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-md text-xs border border-slate-200 dark:border-slate-700">
             {[
               { id: 'today', label: strings.analytics.rangeToday },
               { id: '7days', label: strings.analytics.range7days },
               { id: 'month', label: strings.analytics.rangeMonth },
               { id: 'all', label: strings.analytics.rangeAll },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setTimeRange(tab.id as typeof timeRange)}
-                className={`px-2.5 py-1 rounded text-xs transition-all ${
-                  timeRange === tab.id
-                    ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-brand-300 shadow-sm font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ].map((tab) => {
+              const active = timeRange === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTimeRange(tab.id as typeof timeRange)}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    active
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
+        </div>
+
+        {/* Clean Action Strip for Bulk Sales Sheet, Scanner Hub & CSV Export */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          {onOpenImportSoldSheet && (
+            <button
+              type="button"
+              onClick={onOpenImportSoldSheet}
+              className="col-span-2 sm:col-span-1 min-h-[42px] flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition-colors"
+            >
+              <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{strings.analytics.importSoldSheet || 'Drop Sold Sheet'}</span>
+            </button>
+          )}
+
+          {onOpenScannerHub && (
+            <button
+              type="button"
+              onClick={onOpenScannerHub}
+              className="min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131b24] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50"
+            >
+              <Barcode className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span className="truncate">{strings.analytics.connectScanner || 'Scanner Sync'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleExportSalesCsv}
+            disabled={filteredSales.length === 0}
+            className="min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131b24] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Download className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <span className="truncate">{strings.analytics.exportCsv}</span>
+          </button>
         </div>
       </div>
 
-      {/* 2. Top Plain-Language Verdict Banner */}
-      <div className="p-4 sm:p-5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 card-3d">
+      {/* 2. Today's High-Contrast Ledger Hero Card */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-brand-700 to-brand-950 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0 mt-0.5 shadow-sm">
-            <TrendingUp className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <TrendingUp className="w-5 h-5 text-emerald-200" aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-extrabold text-emerald-950 dark:text-emerald-100">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-sm sm:text-base font-extrabold tracking-tight">
                 {strings.analytics.todaySummaryTitle}
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-400/30">
                 {strings.analytics.liveCounter}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 mt-1">
+            <p className="text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed">
               {todayMetrics.revenue > 0 ? (
                 <>
                   {strings.analytics.todaySummarySales}
-                  <strong className="font-bold underline">{currency}{todayMetrics.revenue.toFixed(2)}</strong>
+                  <strong className="font-extrabold text-white num-tabular">
+                    {currency}{todayMetrics.revenue.toFixed(0)}
+                  </strong>
                   {strings.analytics.todaySummaryProfit}
-                  <strong className="font-bold text-emerald-700 dark:text-emerald-200 underline">+{currency}{todayMetrics.profit.toFixed(2)}</strong>
+                  <strong className="font-extrabold text-emerald-300 num-tabular">
+                    +{currency}{todayMetrics.profit.toFixed(0)}
+                  </strong>
                   {strings.analytics.todaySummaryBills.replace('{bills}', String(todayMetrics.bills))}
                 </>
               ) : (
@@ -310,168 +330,169 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
         </div>
 
-        {/* Today's Mini Metrics Pills */}
-        <div className="flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-end">
-          <div className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 text-center shadow-sm">
-            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{strings.analytics.todaySalesPill}</div>
-            <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-              {currency}{todayMetrics.revenue.toFixed(2)}
+        <div className="grid grid-cols-2 gap-2 shrink-0">
+          <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-center">
+            <div className="text-[10px] text-emerald-100 font-medium">
+              {strings.analytics.todaySalesPill}
+            </div>
+            <div className="text-sm sm:text-base font-extrabold num-tabular mt-0.5">
+              {currency}{todayMetrics.revenue.toFixed(0)}
             </div>
           </div>
-          <div className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-center shadow-sm">
-            <div className="text-[10px] text-emerald-100 font-medium">{strings.analytics.todayProfitPill}</div>
-            <div className="text-xs sm:text-sm font-bold">
-              +{currency}{todayMetrics.profit.toFixed(2)}
+          <div className="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-center shadow-xs">
+            <div className="text-[10px] font-bold opacity-80">
+              {strings.analytics.todayProfitPill}
+            </div>
+            <div className="text-sm sm:text-base font-extrabold num-tabular mt-0.5">
+              +{currency}{todayMetrics.profit.toFixed(0)}
             </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Four Crystal-Clear Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Sales */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 sm:p-5 card-3d flex flex-col justify-between">
+      {/* 3. Four Financial KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="app-card p-3.5 sm:p-4 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardTotalSales}
               </span>
-              <DollarSign className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+              <DollarSign className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">
-              {currency}{totalSalesRevenue.toFixed(2)}
+            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
+              {currency}{totalSalesRevenue.toFixed(0)}
             </div>
           </div>
-          <div className="pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>{getTimeRangeLabel()}</span>
-            <span className="font-semibold text-slate-700 dark:text-slate-300">
+          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 flex items-center justify-between gap-1">
+            <span className="truncate">{getTimeRangeLabel()}</span>
+            <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 num-tabular">
               {strings.analytics.fromBills.replace('{orders}', String(totalOrders))}
             </span>
           </div>
         </div>
 
-        {/* Card 2: Net Profit */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-emerald-300 dark:border-emerald-800 p-4 sm:p-5 card-3d flex flex-col justify-between bg-gradient-to-b from-white to-emerald-50/30 dark:from-slate-800 dark:to-emerald-950/20">
+        <div className="app-card p-3.5 sm:p-4 flex flex-col justify-between border-emerald-200 dark:border-emerald-900/70">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-emerald-400 truncate">
                 {strings.analytics.cardNetProfit}
               </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                {profitMarginPercent}% {strings.analytics.marginPill}
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 shrink-0 num-tabular">
+                {profitMarginPercent}%
               </span>
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
-              +{currency}{totalEstimatedProfit.toFixed(2)}
+            <div className="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 num-tabular">
+              +{currency}{totalEstimatedProfit.toFixed(0)}
             </div>
           </div>
-          <div className="pt-2.5 mt-2.5 border-t border-emerald-100 dark:border-emerald-900/60 text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
-            <span>{strings.analytics.cardNetProfitSub}</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center justify-between gap-1">
+            <span className="truncate">{strings.analytics.cardNetProfitSub}</span>
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </div>
         </div>
 
-        {/* Card 3: Total Bills */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 sm:p-5 card-3d flex flex-col justify-between">
+        <div className="app-card p-3.5 sm:p-4 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardTotalBills}
               </span>
-              <Receipt className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Receipt className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">
-              {totalOrders} <span className="text-xs font-normal text-slate-500">{strings.analytics.receiptsUnit}</span>
+            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
+              {totalOrders}{' '}
+              <span className="text-xs font-medium text-slate-500">
+                {strings.analytics.receiptsUnit}
+              </span>
             </div>
           </div>
-          <div className="pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>{strings.analytics.avgBillSize}</span>
-            <span className="font-bold text-slate-700 dark:text-slate-200">{currency}{avgOrderValue.toFixed(0)}</span>
+          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 flex items-center justify-between gap-1">
+            <span className="truncate">{strings.analytics.avgBillSize}</span>
+            <span className="font-bold text-slate-800 dark:text-slate-200 shrink-0 num-tabular">
+              {currency}{avgOrderValue.toFixed(0)}
+            </span>
           </div>
         </div>
 
-        {/* Card 4: Store Shelf Inventory Value */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 sm:p-5 card-3d flex flex-col justify-between">
+        <div className="app-card p-3.5 sm:p-4 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardShelfStock}
               </span>
-              <Boxes className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Boxes className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">
+            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
               {currency}{totalInventoryValue.toFixed(0)}
             </div>
           </div>
-          <div className="pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>{strings.analytics.itemsOnCounter}:</span>
-            <span className="font-bold text-slate-700 dark:text-slate-200">{totalStockUnits} {strings.common.pieces}</span>
+          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 flex items-center justify-between gap-1">
+            <span className="truncate">{strings.analytics.itemsOnCounter}</span>
+            <span className="font-bold text-slate-800 dark:text-slate-200 shrink-0 num-tabular">
+              {totalStockUnits} {strings.common.pieces}
+            </span>
           </div>
         </div>
       </div>
 
-      
-      {/* 3.5 AI Store Business Advisor & Recommendations */}
-      <AiBusinessAdvisor
-        products={products}
-        batches={batches}
-        sales={sales}
-        currency={currency}
-      />
+      {/* 4. Smart Business Advisor */}
+      <AiBusinessAdvisor products={products} batches={batches} sales={sales} currency={currency} />
 
-      {/* 4. Visual Profit & Wholesale Cost Breakdown (Very easy to understand) */}
-      <div className="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm space-y-3 card-3d">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+      {/* 5. Wholesale Cost vs Net Profit Split */}
+      <div className="app-card p-4 sm:p-5 space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-              <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              {strings.analytics.breakdownTitle}
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <DollarSign className="w-4 h-4 text-brand-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>{strings.analytics.breakdownTitle}</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {strings.analytics.breakdownSub}
             </p>
           </div>
-          <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
+          <span className="text-xs font-bold text-brand-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto num-tabular">
             {strings.analytics.profitMarginLabel} {profitMarginPercent}%
-          </div>
+          </span>
         </div>
 
         {totalSalesRevenue > 0 ? (
-          <div className="space-y-3 pt-1">
-            {/* Horizontal Visual Split Bar */}
-            <div className="w-full bg-slate-100 dark:bg-slate-700 h-7 rounded-md overflow-hidden flex border border-slate-200 dark:border-slate-600 shadow-inner">
-              <div 
-                className="bg-slate-400 dark:bg-slate-500 text-white flex items-center justify-center text-[11px] font-bold transition-all px-2"
-                style={{ width: `${Math.max(15, Math.min(85, 100 - profitMarginPercent))}%` }}
-                title={`Wholesale Cost: ${currency}${totalCostExpenses.toFixed(2)}`}
-              >
-                {strings.analytics.costPortion.replace('{pct}', String(100 - profitMarginPercent))}
-              </div>
-              <div 
-                className="bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold transition-all px-2 shadow-sm"
-                style={{ width: `${Math.max(15, Math.min(85, profitMarginPercent))}%` }}
-                title={`Net Profit: ${currency}${totalEstimatedProfit.toFixed(2)}`}
-              >
-                {strings.analytics.profitPortion.replace('{pct}', String(profitMarginPercent))}
-              </div>
+          <div className="space-y-3">
+            {/* Clean proportion bar without cramped text inside */}
+            <div className="w-full h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+              <div
+                className="bg-slate-500 dark:bg-slate-600 h-full transition-all"
+                style={{ width: `${Math.max(5, Math.min(95, 100 - profitMarginPercent))}%` }}
+              />
+              <div
+                className="bg-brand-600 dark:bg-emerald-500 h-full transition-all"
+                style={{ width: `${Math.max(5, Math.min(95, profitMarginPercent))}%` }}
+              />
             </div>
 
-            {/* Split Comparison Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/60">
-                <div className="text-slate-500 dark:text-slate-400 font-medium">{strings.analytics.wholesaleCostCard}</div>
-                <div className="text-lg font-bold text-slate-700 dark:text-slate-300 mt-0.5">
-                  {currency}{totalCostExpenses.toFixed(2)}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 font-semibold">
+                  <span>{strings.analytics.wholesaleCostCard}</span>
+                  <span className="num-tabular font-bold">{100 - profitMarginPercent}%</span>
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">{strings.analytics.wholesaleCostSub}</div>
+                <div className="text-lg font-extrabold text-slate-800 dark:text-slate-200 mt-1 num-tabular">
+                  {currency}{totalCostExpenses.toFixed(0)}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-0.5">{strings.analytics.wholesaleCostSub}</div>
               </div>
 
-              <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-                <div className="text-emerald-800 dark:text-emerald-300 font-medium">{strings.analytics.netProfitCard}</div>
-                <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                  +{currency}{totalEstimatedProfit.toFixed(2)}
+              <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800">
+                <div className="flex items-center justify-between text-brand-800 dark:text-emerald-300 font-semibold">
+                  <span>{strings.analytics.netProfitCard}</span>
+                  <span className="num-tabular font-bold">{profitMarginPercent}%</span>
                 </div>
-                <div className="text-[11px] text-emerald-700/90 dark:text-emerald-400/90 mt-1">{strings.analytics.netProfitSub}</div>
+                <div className="text-lg font-extrabold text-brand-700 dark:text-emerald-400 mt-1 num-tabular">
+                  +{currency}{totalEstimatedProfit.toFixed(0)}
+                </div>
+                <div className="text-[11px] text-brand-800/80 dark:text-emerald-300/80 mt-0.5">
+                  {strings.analytics.netProfitSub}
+                </div>
               </div>
             </div>
           </div>
@@ -482,10 +503,9 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         )}
       </div>
 
-      {/* 5. Daily Sales Trend & Category Contribution Charts */}
+      {/* 6. Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Sales & Profit Trend (2 columns) */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+        <div className="lg:col-span-2 app-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -495,22 +515,22 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 {strings.analytics.trendSub}
               </p>
             </div>
-            <BarChart3 className="w-4 h-4 text-slate-500" />
+            <BarChart3 className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
           </div>
 
-          <div className="h-60 w-full">
+          <div className="h-56 sm:h-64 w-full">
             {trendData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
+                <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
                   <XAxis dataKey="displayDate" fontSize={11} stroke="#64748b" tickLine={false} />
-                  <YAxis fontSize={11} stroke="#64748b" tickLine={false} />
+                  <YAxis width={45} fontSize={11} stroke="#64748b" tickLine={false} />
                   <Tooltip
                     formatter={(val: any) => [`${currency}${Number(val || 0).toFixed(2)}`]}
                     contentStyle={{
                       backgroundColor: '#0f172a',
                       borderColor: '#334155',
-                      borderRadius: '0.375rem',
+                      borderRadius: '0.75rem',
                       color: '#f8fafc',
                       fontSize: '12px',
                     }}
@@ -520,8 +540,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     type="monotone"
                     dataKey="revenue"
                     name={strings.analytics.cardTotalSales}
-                    stroke="#059669"
-                    fill="#ecfdf5"
+                    stroke="#047857"
+                    fill="#d1fae5"
                     strokeWidth={2}
                   />
                   <Area
@@ -529,7 +549,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     dataKey="profit"
                     name={strings.analytics.cardNetProfit}
                     stroke="#10B981"
-                    fill="#d1fae5"
+                    fill="#ecfdf5"
                     strokeWidth={2}
                   />
                 </AreaChart>
@@ -542,8 +562,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
         </div>
 
-        {/* Category Contribution (1 column) */}
-        <div className="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+        <div className="app-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -553,10 +572,10 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 {strings.analytics.categorySub}
               </p>
             </div>
-            <PieChart className="w-4 h-4 text-slate-500" />
+            <PieChart className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
           </div>
 
-          <div className="h-60 w-full flex items-center justify-center">
+          <div className="h-56 sm:h-64 w-full flex items-center justify-center">
             {categoryData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPie>
@@ -564,8 +583,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     data={categoryData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={45}
-                    outerRadius={75}
+                    innerRadius={42}
+                    outerRadius={72}
                     paddingAngle={2}
                     dataKey="value"
                   >
@@ -577,7 +596,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     formatter={(val: any) => [`${currency}${Number(val || 0).toFixed(2)}`, 'Sales']}
                     contentStyle={{
                       backgroundColor: '#0f172a',
-                      borderRadius: '0.375rem',
+                      borderRadius: '0.75rem',
                       color: '#f8fafc',
                       fontSize: '12px',
                     }}
@@ -592,53 +611,89 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         </div>
       </div>
 
-      {/* 6. Best-Selling Products Table */}
-      <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden card-3d">
-        <div className="p-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+      {/* 7. Best-Selling Products (Mobile Cards + Desktop Table) */}
+      <div className="app-card overflow-hidden">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+            <Award className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
               {strings.analytics.topProductsTitle}
             </h3>
           </div>
-          <span className="text-xs text-slate-500">{strings.analytics.topProductsSub}</span>
+          <span className="text-xs text-slate-500 hidden sm:inline">
+            {strings.analytics.topProductsSub}
+          </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+          {bestSellers.map((item, idx) => {
+            const margin = item.revenue > 0 ? Math.round((item.profit / item.revenue) * 100) : 0;
+            return (
+              <div key={idx} className="p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0 num-tabular">
+                    #{idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
+                      {item.name}
+                    </div>
+                    <div className="text-[11px] text-slate-500 num-tabular">
+                      {item.quantity} {strings.analytics.piecesUnit} sold • {margin}% margin
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="font-bold text-xs text-slate-900 dark:text-slate-100 num-tabular">
+                    {currency}{item.revenue.toFixed(0)}
+                  </div>
+                  <div className="font-bold text-[11px] text-emerald-600 dark:text-emerald-400 num-tabular">
+                    +{currency}{item.profit.toFixed(0)}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {bestSellers.length === 0 && (
+            <div className="py-8 text-center text-xs text-slate-400">
+              {strings.analytics.noSalesForRange}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div tabIndex={0} role="region" aria-label="Best Selling Products" className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
+            <thead className="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th className="px-3.5 py-2.5">{strings.analytics.rankCol}</th>
-                <th className="px-3.5 py-2.5">{strings.analytics.nameCol}</th>
-                <th className="px-3.5 py-2.5">{strings.analytics.soldCol}</th>
-                <th className="px-3.5 py-2.5">{strings.analytics.revCol}</th>
-                <th className="px-3.5 py-2.5">{strings.analytics.profCol}</th>
-                <th className="px-3.5 py-2.5">{strings.analytics.marginCol}</th>
+                <th className="px-4 py-3">{strings.analytics.rankCol}</th>
+                <th className="px-4 py-3">{strings.analytics.nameCol}</th>
+                <th className="px-4 py-3">{strings.analytics.soldCol}</th>
+                <th className="px-4 py-3">{strings.analytics.revCol}</th>
+                <th className="px-4 py-3">{strings.analytics.profCol}</th>
+                <th className="px-4 py-3">{strings.analytics.marginCol}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {bestSellers.map((item, index) => {
                 const margin = item.revenue > 0 ? Math.round((item.profit / item.revenue) * 100) : 0;
                 return (
-                  <tr key={index} className="hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors">
-                    <td className="px-3.5 py-2.5">
-                      <span className="font-mono text-xs font-semibold text-slate-500">
-                        #{index + 1}
-                      </span>
-                    </td>
-                    <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                  <tr key={index} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td className="px-4 py-3 font-mono font-bold text-slate-500">#{index + 1}</td>
+                    <td className="px-4 py-3 font-bold text-slate-900 dark:text-slate-100">
                       {item.name}
                     </td>
-                    <td className="px-3.5 py-2.5 font-bold text-slate-800 dark:text-slate-200">
+                    <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200 num-tabular">
                       {item.quantity} {strings.analytics.piecesUnit}
                     </td>
-                    <td className="px-3.5 py-2.5 font-semibold text-brand-600 dark:text-brand-400">
+                    <td className="px-4 py-3 font-bold text-brand-700 dark:text-emerald-400 num-tabular">
                       {currency}{item.revenue.toFixed(2)}
                     </td>
-                    <td className="px-3.5 py-2.5 font-semibold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-4 py-3 font-bold text-emerald-600 dark:text-emerald-400 num-tabular">
                       +{currency}{item.profit.toFixed(2)}
                     </td>
-                    <td className="px-3.5 py-2.5 font-bold text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300 num-tabular">
                       {margin}%
                     </td>
                   </tr>

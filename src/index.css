@@ -4,78 +4,132 @@
 
 @layer base {
   :root {
-    --color-bg-primary: #f8fafc;
+    --color-bg-primary: #f4f6f8;
     --color-bg-surface: #ffffff;
     --color-text-primary: #0f172a;
     --color-text-secondary: #475569;
     --color-border: #e2e8f0;
+    --brand-accent-light: #047857;
+    --brand-accent-dark: #34d399;
+    --color-scrollbar-track: #f1f5f9;
+    --color-scrollbar-thumb: #cbd5e1;
+
+    color-scheme: light;
+    accent-color: var(--brand-accent-light);
+    scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 
-  .dark {
-    --color-bg-primary: #0b1320;
-    --color-bg-surface: #131f33;
-    --color-text-primary: #f8fafc;
+  html.dark {
+    --color-bg-primary: #0b1117;
+    --color-bg-surface: #131b24;
+    --color-text-primary: #f1f5f9;
     --color-text-secondary: #94a3b8;
-    --color-border: #1e293b;
+    --color-border: #23303e;
+    --color-scrollbar-track: #131b24;
+    --color-scrollbar-thumb: #334155;
+
+    color-scheme: dark;
+    accent-color: var(--brand-accent-dark);
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-[#0b1320] dark:text-slate-100 antialiased font-sans transition-colors duration-150;
-    min-height: 100vh;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    @apply antialiased font-sans transition-colors duration-150;
+    min-block-size: 100dvh;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
   }
 }
 
-/* ======================================================== */
-/* TACTILE PHYSICAL RETAIL CONTROLS (Clean, solid, non-messy) */
-/* ======================================================== */
 @layer components {
-  /* Physical POS Card - clean, solid surface with crisp 1px border and slight bottom weight */
+  /* Crisp Real-App Card Surface */
+  .app-card {
+    @apply bg-white dark:bg-[#131b24] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm transition-colors;
+  }
+
+  .app-card-interactive {
+    @apply app-card hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.99] transition-all duration-150;
+  }
+
+  /* Tactile Buttons - kept compatible with utility class names across files */
   .card-3d {
-    @apply relative transition-all duration-150;
-    box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-    border-bottom-width: 2px;
+    @apply bg-white dark:bg-[#131b24] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm transition-all duration-150;
   }
 
   .card-3d-hover {
-    @apply card-3d;
-  }
-  .card-3d-hover:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    @apply card-3d hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md active:scale-[0.99];
   }
 
-  /* Tactile POS Register Button - clean physical click feel */
   .btn-3d-brand {
-    @apply relative font-semibold transition-all duration-100 active:translate-y-[1px];
-    box-shadow: 0 2px 0 0 #047857;
-  }
-  .btn-3d-brand:active {
-    box-shadow: 0 0 0 0 transparent;
+    @apply font-semibold transition-all duration-150 shadow-sm active:scale-[0.98];
   }
 
   .btn-3d-secondary {
-    @apply relative font-semibold transition-all duration-100 active:translate-y-[1px];
-    box-shadow: 0 1px 0 0 #cbd5e1;
-  }
-  .dark .btn-3d-secondary {
-    box-shadow: 0 1px 0 0 #334155;
-  }
-  .btn-3d-secondary:active {
-    box-shadow: 0 0 0 0 transparent;
+    @apply font-semibold transition-all duration-150 active:scale-[0.98];
   }
 
-  /* Compact Merchant Status Pill */
   .badge-3d {
     @apply inline-flex items-center font-bold;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
   }
 
-  /* Physical Perforated Thermal Paper Receipt */
+  /* Tabular numerals for prices, stock, totals, percentages */
+  .num-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hide scrollbars cleanly while keeping swipe scrolling functional */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Safe-area spacing utilities */
+  .pt-safe {
+    padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+  }
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Touch-friendly minimum sizing helper */
+  .touch-target {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  /* Modal backdrop overscroll containment */
+  .modal-backdrop {
+    overscroll-behavior: contain;
+  }
+
+  /* Thermal Paper POS Receipt */
   .receipt-paper {
     background: #ffffff;
     color: #0f172a;
     position: relative;
-    box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
     border-left: 1px dashed #cbd5e1;
     border-right: 1px dashed #cbd5e1;
   }
@@ -85,24 +139,29 @@
   }
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
-}
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400 dark:bg-slate-600;
+/* Accessible Scrollbar Coloring */
+@supports (scrollbar-color: auto) {
+  :root {
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+    scrollbar-width: thin;
+  }
 }
 
-/* ======================================================== */
-/* THERMAL POS RECEIPT PRINTING STYLES                     */
-/* ======================================================== */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+/* Thermal POS Receipt Printing */
 @media print {
   body * {
     visibility: hidden;
