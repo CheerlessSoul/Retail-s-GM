@@ -12,6 +12,7 @@ import {
   type CloudSyncState,
 } from './services/cloudSyncService';
 import { AuthScreen } from './components/auth/AuthScreen';
+import { detectCurrencyFromIp, getCachedGeoCurrency } from './services/geoCurrencyService';
 import type {
   Product,
   ProductBatch,
@@ -53,7 +54,7 @@ export const App: React.FC = () => {
     ownerName: '',
     phone: '',
     address: '',
-    currency: '₹',
+    currency: getCachedGeoCurrency() || '₹',
     urgentExpiryDays: 7,
     warningExpiryDays: 30,
     theme: 'light',
@@ -185,16 +186,18 @@ export const App: React.FC = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const refreshData = async () => {
+  const refreshData = async (userOverride?: Session['user']) => {
     try {
       await initializeDatabase();
-      const [allProducts, allBatches, allHistory, allSales, allSettings] = await Promise.all([
-        db.products.toArray(),
-        db.batches.toArray(),
-        db.stockHistory.toArray(),
-        db.sales.toArray(),
-        db.settings.toArray(),
-      ]);
+      const [allProducts, allBatches, allHistory, allSales, allSettings, geoCurrency] =
+        await Promise.all([
+          db.products.toArray(),
+          db.batches.toArray(),
+          db.stockHistory.toArray(),
+          db.sales.toArray(),
+          db.settings.toArray(),
+          detectCurrencyFromIp(),
+        ]);
 
       const junkProducts = allProducts.filter((p) => {
         const lower = p.name.toLowerCase();
@@ -230,12 +233,35 @@ export const App: React.FC = () => {
       setStockHistory(allHistory);
       setSales(allSales);
 
+      const activeUser = userOverride ?? authSession?.user;
+      const metaStoreName = String(activeUser?.user_metadata?.store_name || '').trim();
+      const metaOwnerName = String(activeUser?.user_metadata?.owner_name || '').trim();
+
       if (allSettings.length > 0) {
         const s = allSettings[0];
+        const mergedShopName = s.shopName.trim() || metaStoreName;
+        const mergedOwnerName = s.ownerName.trim() || metaOwnerName;
+        const mergedOnboarded = Boolean(s.isOnboarded || mergedShopName);
+
         const safeSettings: ShopSettings = {
           ...s,
+          shopName: mergedShopName,
+          ownerName: mergedOwnerName,
+          currency: geoCurrency || s.currency || '₹',
           theme: s.theme === 'dark' ? 'dark' : 'light',
+          isOnboarded: mergedOnboarded,
         };
+
+        if (
+          safeSettings.shopName !== s.shopName ||
+          safeSettings.ownerName !== s.ownerName ||
+          safeSettings.currency !== s.currency ||
+          safeSettings.isOnboarded !== s.isOnboarded
+        ) {
+          await db.settings.put(safeSettings);
+          void cloudSyncService.syncSettings(safeSettings);
+        }
+
         setSettings(safeSettings);
         applyTheme(safeSettings.theme);
         sound.setEnabled(safeSettings.soundEnabled);
@@ -245,7 +271,30 @@ export const App: React.FC = () => {
 
         if (!safeSettings.isOnboarded || !safeSettings.shopName) {
           setIsSetupModalOpen(true);
+        } else {
+          setIsSetupModalOpen(false);
         }
+      } else if (metaStoreName) {
+        const autoSettings: ShopSettings = {
+          id: 'default_settings',
+          shopName: metaStoreName,
+          ownerName: metaOwnerName,
+          phone: '',
+          address: '',
+          currency: geoCurrency || '₹',
+          urgentExpiryDays: 7,
+          warningExpiryDays: 30,
+          theme: 'light',
+          soundEnabled: true,
+          enableLowStockAlerts: true,
+          isOnboarded: true,
+          storeType: 'grocery',
+          language: 'en',
+        };
+        await db.settings.put(autoSettings);
+        void cloudSyncService.syncSettings(autoSettings);
+        setSettings(autoSettings);
+        setIsSetupModalOpen(false);
       } else {
         setIsSetupModalOpen(true);
       }
@@ -274,7 +323,7 @@ export const App: React.FC = () => {
             window.history.replaceState(null, '', window.location.pathname);
           }
           await hydrateSessionFromCloud(session.user);
-          if (isMounted) await refreshData();
+          if (isMounted) await refreshData(session.user);
         } else {
           setAuthSession(null);
           setIsLoading(false);
@@ -326,7 +375,7 @@ export const App: React.FC = () => {
         setIsLoading(true);
         void (async () => {
           await hydrateSessionFromCloud(session.user);
-          if (isMounted) await refreshData();
+          if (isMounted) await refreshData(session.user);
         })();
       }
     });
@@ -370,7 +419,21 @@ export const App: React.FC = () => {
   const handleLoadDemoData = async () => {
     setIsLoading(true);
     try {
+      const existingShop = settings.shopName.trim();
+      const existingOwner = settings.ownerName.trim();
       await loadSampleDemoData();
+      const geoCurrency = await detectCurrencyFromIp();
+      const seededSettings = await db.settings.get('default_settings');
+      if (seededSettings) {
+        await db.settings.put({
+          ...seededSettings,
+          shopName: existingShop || seededSettings.shopName,
+          ownerName: existingOwner || seededSettings.ownerName,
+          currency: geoCurrency || seededSettings.currency,
+          theme: settings.theme,
+          language: settings.language,
+        });
+      }
       void cloudSyncService.clearStoreData().then(() => cloudSyncService.pushAllLocalToCloud());
       await refreshData();
       addToast(
@@ -736,7 +799,7 @@ export const App: React.FC = () => {
             activeUserIdRef.current = authSession.user.id;
             void (async () => {
               await hydrateSessionFromCloud(authSession.user);
-              await refreshData();
+              await refreshData(authSession.user);
             })();
           }
         }}

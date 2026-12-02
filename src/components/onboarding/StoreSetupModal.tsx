@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Store,
   User,
@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import type { ShopSettings } from '../../types';
 import { loadSampleDemoData } from '../../db/seedData';
+import { detectCurrencyFromIp, getCachedGeoCurrency } from '../../services/geoCurrencyService';
+import { cloudSyncService } from '../../services/cloudSyncService';
+import { db } from '../../db';
 
 interface StoreSetupModalProps {
   isOpen: boolean;
@@ -32,9 +35,17 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
   const [storeType, setStoreType] = useState<'grocery' | 'pharmacy' | 'general' | 'dairy' | 'other'>(
     initialSettings.storeType || 'grocery'
   );
-  const [currency, setCurrency] = useState(initialSettings.currency || '₹');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialSettings.shopName && !shopName) {
+      setShopName(initialSettings.shopName);
+    }
+    if (initialSettings.ownerName && !ownerName) {
+      setOwnerName(initialSettings.ownerName);
+    }
+  }, [initialSettings.shopName, initialSettings.ownerName]);
 
   if (!isOpen) return null;
 
@@ -84,12 +95,14 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
   const handleFinish = async (action: 'import_sheet' | 'add_product' | 'dashboard') => {
     setIsSubmitting(true);
     try {
+      const detectedCurrency =
+        getCachedGeoCurrency() || (await detectCurrencyFromIp()) || initialSettings.currency || '₹';
       const updated: ShopSettings = {
         ...initialSettings,
         shopName: shopName.trim(),
         ownerName: ownerName.trim() || 'Store Owner',
         storeType,
-        currency,
+        currency: detectedCurrency,
         isOnboarded: true,
       };
       await onCompleteSetup(updated, action);
@@ -172,42 +185,22 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    Owner / Manager Name
-                  </label>
-                  <div className="relative">
-                    <User
-                      className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={ownerName}
-                      onChange={(e) => setOwnerName(e.target.value)}
-                      placeholder="e.g. Rajesh Kumar"
-                      className="w-full min-h-[44px] pl-10 pr-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    Currency
-                  </label>
-                  <select
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
-                  >
-                    <option value="₹">₹ (Indian Rupee - INR)</option>
-                    <option value="$">$ (US Dollar - USD)</option>
-                    <option value="Ks">Ks (Myanmar Kyat - MMK)</option>
-                    <option value="AED">AED (UAE Dirham)</option>
-                    <option value="£">£ (British Pound)</option>
-                    <option value="€">€ (Euro)</option>
-                  </select>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  Owner / Manager Name
+                </label>
+                <div className="relative">
+                  <User
+                    className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    placeholder="e.g. Rajesh Kumar"
+                    className="w-full min-h-[44px] pl-10 pr-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  />
                 </div>
               </div>
 
@@ -279,6 +272,13 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                   onClick={async () => {
                     setIsSubmitting(true);
                     await loadSampleDemoData();
+                    const detectedCurrency = await detectCurrencyFromIp();
+                    const currentSettings = await db.settings.get('default_settings');
+                    if (currentSettings) {
+                      await db.settings.put({ ...currentSettings, currency: detectedCurrency });
+                    }
+                    await cloudSyncService.clearStoreData();
+                    await cloudSyncService.pushAllLocalToCloud();
                     window.location.reload();
                   }}
                   className="p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/35 hover:border-emerald-500 text-left flex flex-col justify-between gap-3"

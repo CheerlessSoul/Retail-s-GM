@@ -1,6 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import { db } from '../db';
 import { supabase } from './supabaseClient';
+import { detectCurrencyFromIp } from './geoCurrencyService';
 import type {
   Product,
   ProductBatch,
@@ -372,28 +373,43 @@ export async function hydrateSessionFromCloud(user: User): Promise<void> {
     const cloudHistory = (historyRes.data || []).map(fromDbHistory);
     const cloudSales = (salesRes.data || []).map(fromDbSale);
 
+    const detectedIpCurrency = await detectCurrencyFromIp();
+    const metaStoreName = String(user.user_metadata?.store_name || '').trim();
+    const metaOwnerName = String(user.user_metadata?.owner_name || '').trim();
+    const resolvedCurrency = detectedIpCurrency || String(user.user_metadata?.currency || '₹');
+
     const cloudHasData =
       Boolean(cloudSettingsRow) || cloudProducts.length > 0 || cloudSales.length > 0;
 
     if (cloudHasData) {
-      const localSettings: ShopSettings = cloudSettingsRow
+      const baseSettings: ShopSettings = cloudSettingsRow
         ? fromDbSettings(cloudSettingsRow)
         : {
             id: 'default_settings',
-            shopName: String(user.user_metadata?.store_name || ''),
-            ownerName: String(user.user_metadata?.owner_name || ''),
+            shopName: metaStoreName,
+            ownerName: metaOwnerName,
             phone: '',
             address: '',
-            currency: '₹',
+            currency: resolvedCurrency,
             urgentExpiryDays: 7,
             warningExpiryDays: 30,
             theme: 'light',
             soundEnabled: true,
             enableLowStockAlerts: true,
-            isOnboarded: Boolean(user.user_metadata?.store_name),
+            isOnboarded: Boolean(metaStoreName),
             storeType: 'grocery',
             language: 'en',
           };
+
+      const mergedShopName = baseSettings.shopName.trim() || metaStoreName;
+      const mergedOwnerName = baseSettings.ownerName.trim() || metaOwnerName;
+      const localSettings: ShopSettings = {
+        ...baseSettings,
+        shopName: mergedShopName,
+        ownerName: mergedOwnerName,
+        currency: resolvedCurrency,
+        isOnboarded: Boolean(baseSettings.isOnboarded || mergedShopName),
+      };
 
       await db.transaction(
         'rw',
@@ -417,11 +433,15 @@ export async function hydrateSessionFromCloud(user: User): Promise<void> {
         }
       );
 
-      // Ensure terms metadata is persisted in store_settings if absent
-      if (
+      const settingsNeedSync =
         !cloudSettingsRow ||
-        (!cloudSettingsRow.terms_accepted_at && user.user_metadata?.terms_accepted_at)
-      ) {
+        (!cloudSettingsRow.terms_accepted_at && user.user_metadata?.terms_accepted_at) ||
+        cloudSettingsRow.currency !== localSettings.currency ||
+        cloudSettingsRow.shop_name !== localSettings.shopName ||
+        cloudSettingsRow.owner_name !== localSettings.ownerName ||
+        cloudSettingsRow.is_onboarded !== localSettings.isOnboarded;
+
+      if (settingsNeedSync) {
         await supabase.from('store_settings').upsert(
           toDbSettings(user.id, localSettings, {
             termsAcceptedAt:
@@ -444,21 +464,32 @@ export async function hydrateSessionFromCloud(user: User): Promise<void> {
         !prevUserId &&
         Boolean(
           existingLocalSettings &&
-            (existingLocalSettings.isOnboarded || localProducts.length > 0)
+            ((existingLocalSettings.isOnboarded && existingLocalSettings.shopName) ||
+              localProducts.length > 0)
         );
 
-      if (hasLegacyLocalStore) {
+      if (hasLegacyLocalStore && existingLocalSettings) {
+        const mergedLegacy: ShopSettings = {
+          ...existingLocalSettings,
+          shopName: existingLocalSettings.shopName.trim() || metaStoreName,
+          ownerName: existingLocalSettings.ownerName.trim() || metaOwnerName,
+          currency: resolvedCurrency,
+          isOnboarded: Boolean(
+            existingLocalSettings.isOnboarded ||
+              existingLocalSettings.shopName.trim() ||
+              metaStoreName
+          ),
+        };
+        await db.settings.put(mergedLegacy);
         await pushAllLocalToCloud(user);
       } else {
-        const metaStoreName = String(user.user_metadata?.store_name || '').trim();
-        const metaOwnerName = String(user.user_metadata?.owner_name || '').trim();
         const initialSettings: ShopSettings = {
           id: 'default_settings',
           shopName: metaStoreName,
           ownerName: metaOwnerName,
           phone: '',
           address: '',
-          currency: '₹',
+          currency: resolvedCurrency,
           urgentExpiryDays: 7,
           warningExpiryDays: 30,
           theme: 'light',

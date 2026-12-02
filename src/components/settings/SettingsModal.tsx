@@ -59,7 +59,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [ownerName, setOwnerName] = useState(settings.ownerName);
   const [phone, setPhone] = useState(settings.phone);
   const [storeType, setStoreType] = useState(settings.storeType || 'grocery');
-  const [currency, setCurrency] = useState(settings.currency);
   const [urgentExpiryDays, setUrgentExpiryDays] = useState(settings.urgentExpiryDays);
   const [warningExpiryDays, setWarningExpiryDays] = useState(settings.warningExpiryDays);
   const [theme, setTheme] = useState(settings.theme);
@@ -79,7 +78,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       ownerName: ownerName.trim(),
       phone: phone.trim(),
       storeType,
-      currency,
       urgentExpiryDays: Number(urgentExpiryDays) || 7,
       warningExpiryDays: Number(warningExpiryDays) || 30,
       theme,
@@ -482,7 +480,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                 </div>
 
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     {strings.settings.phone}
                   </label>
@@ -492,24 +490,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    {strings.settings.currency}
-                  </label>
-                  <select
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                  >
-                    <option value="₹">₹ (Indian Rupee - INR)</option>
-                    <option value="$">$ (US Dollar - USD)</option>
-                    <option value="Ks">Ks (Myanmar Kyat - MMK)</option>
-                    <option value="€">€ (Euro - EUR)</option>
-                    <option value="£">£ (British Pound - GBP)</option>
-                    <option value="AED">AED (UAE Dirham)</option>
-                  </select>
                 </div>
               </div>
             </div>

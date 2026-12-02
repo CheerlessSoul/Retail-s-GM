@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../services/supabaseClient';
 import { CURRENT_TERMS_VERSION } from '../../services/cloudSyncService';
+import { detectCurrencyFromIp } from '../../services/geoCurrencyService';
 import { TermsModal } from './TermsModal';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { SupportedLanguage } from '../../types';
@@ -78,6 +79,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [needsEmailResend, setNeedsEmailResend] = useState(false);
 
   useEffect(() => {
+    void detectCurrencyFromIp();
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const searchParams = new URLSearchParams(window.location.search);
     const errorCode = hashParams.get('error_code') || searchParams.get('error_code');
@@ -173,7 +175,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     e.preventDefault();
     resetFeedback();
 
+    const cleanStoreName = storeName.trim();
+    const cleanOwnerName = ownerName.trim();
     const cleanEmail = email.trim();
+
+    if (!cleanStoreName) {
+      setErrorMessage('Please enter your Store Name.');
+      return;
+    }
+    if (!cleanOwnerName) {
+      setErrorMessage('Please enter the Owner Name.');
+      return;
+    }
     if (!cleanEmail || !cleanEmail.includes('@')) {
       setErrorMessage('Please enter a valid email address.');
       return;
@@ -196,14 +209,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setIsSubmitting(true);
     try {
       const nowIso = new Date().toISOString();
+      const detectedCurrency = await detectCurrencyFromIp();
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
         options: {
           emailRedirectTo: getAuthRedirectUrl(),
           data: {
-            store_name: storeName.trim(),
-            owner_name: ownerName.trim(),
+            store_name: cleanStoreName,
+            owner_name: cleanOwnerName,
+            currency: detectedCurrency,
             terms_accepted_at: nowIso,
             terms_version: CURRENT_TERMS_VERSION,
           },
@@ -626,12 +641,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            Store Name
+                            Store Name <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
                             <Store className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                             <input
                               type="text"
+                              required
                               value={storeName}
                               onChange={(e) => setStoreName(e.target.value)}
                               placeholder="A-One General Store"
@@ -642,15 +658,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                         <div>
                           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            Owner Name
+                            Owner Name <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
                             <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                             <input
                               type="text"
+                              required
                               value={ownerName}
                               onChange={(e) => setOwnerName(e.target.value)}
-                              placeholder="Optional"
+                              placeholder="Rajesh Kumar"
                               className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-brand-500"
                             />
                           </div>
