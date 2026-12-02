@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import {
   ResponsiveContainer,
+  ComposedChart,
+  Bar,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -48,6 +51,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 }) => {
   const { strings } = useLanguage();
   const [timeRange, setTimeRange] = useState<'today' | '7days' | 'month' | 'all'>('today');
+  const [chartType, setChartType] = useState<'composed' | 'area'>('composed');
 
   const filteredSales = useMemo(() => {
     const now = new Date();
@@ -124,27 +128,178 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       .slice(0, 5);
   }, [filteredSales]);
 
-  const trendData = useMemo(() => {
+  const performanceData = useMemo(() => {
+    const toLocalDayKey = (d: Date) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const formatHourLabel = (h: number) => {
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12} ${suffix}`;
+    };
+
+    const now = new Date();
+
+    if (timeRange === 'today') {
+      const hourMap: Record<number, { revenue: number; profit: number; cost: number; bills: number }> = {};
+      let minHour = Math.max(8, now.getHours() - 5);
+      let maxHour = now.getHours();
+
+      filteredSales.forEach((sale) => {
+        const d = new Date(sale.timestamp);
+        const h = d.getHours();
+        minHour = Math.min(minHour, h);
+        maxHour = Math.max(maxHour, h);
+        if (!hourMap[h]) hourMap[h] = { revenue: 0, profit: 0, cost: 0, bills: 0 };
+        hourMap[h].revenue += sale.totalAmount;
+        hourMap[h].profit += sale.totalProfit;
+        hourMap[h].cost += sale.totalCost;
+        hourMap[h].bills += 1;
+      });
+
+      const startHour = Math.max(0, Math.min(minHour, 9));
+      const endHour = Math.min(23, Math.max(maxHour, startHour + 5));
+      const points = [];
+      for (let h = startHour; h <= endHour; h++) {
+        const entry = hourMap[h] || { revenue: 0, profit: 0, cost: 0, bills: 0 };
+        points.push({
+          label: formatHourLabel(h),
+          fullLabel: `Today ${formatHourLabel(h)}`,
+          revenue: Math.round(entry.revenue),
+          cost: Math.round(entry.cost),
+          profit: Math.round(entry.profit),
+          bills: entry.bills,
+          marginPct: entry.revenue > 0 ? Math.round((entry.profit / entry.revenue) * 100) : 0,
+        });
+      }
+      return points;
+    }
+
+    if (timeRange === '7days' || timeRange === 'month') {
+      const dayMap: Record<string, { revenue: number; profit: number; cost: number; bills: number }> = {};
+      filteredSales.forEach((sale) => {
+        const key = toLocalDayKey(new Date(sale.timestamp));
+        if (!dayMap[key]) dayMap[key] = { revenue: 0, profit: 0, cost: 0, bills: 0 };
+        dayMap[key].revenue += sale.totalAmount;
+        dayMap[key].profit += sale.totalProfit;
+        dayMap[key].cost += sale.totalCost;
+        dayMap[key].bills += 1;
+      });
+
+      const startDate =
+        timeRange === '7days'
+          ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
+          : new Date(now.getFullYear(), now.getMonth(), 1);
+      const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const points = [];
+      const cursor = new Date(startDate);
+      while (cursor <= endDate) {
+        const key = toLocalDayKey(cursor);
+        const entry = dayMap[key] || { revenue: 0, profit: 0, cost: 0, bills: 0 };
+        points.push({
+          label: cursor.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          fullLabel: cursor.toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+          }),
+          revenue: Math.round(entry.revenue),
+          cost: Math.round(entry.cost),
+          profit: Math.round(entry.profit),
+          bills: entry.bills,
+          marginPct: entry.revenue > 0 ? Math.round((entry.profit / entry.revenue) * 100) : 0,
+        });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return points;
+    }
+
+    // All records: daily timeline with surrounding padding if sparse
     const dateMap: Record<
       string,
-      { date: string; displayDate: string; revenue: number; profit: number; cost: number }
+      { date: string; label: string; fullLabel: string; revenue: number; profit: number; cost: number; bills: number }
     > = {};
 
     filteredSales.forEach((sale) => {
       const d = new Date(sale.timestamp);
-      const key = d.toISOString().split('T')[0];
-      const displayDate = d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
-
+      const key = toLocalDayKey(d);
       if (!dateMap[key]) {
-        dateMap[key] = { date: key, displayDate, revenue: 0, profit: 0, cost: 0 };
+        dateMap[key] = {
+          date: key,
+          label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          fullLabel: d.toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+          }),
+          revenue: 0,
+          profit: 0,
+          cost: 0,
+          bills: 0,
+        };
       }
       dateMap[key].revenue += sale.totalAmount;
       dateMap[key].profit += sale.totalProfit;
       dateMap[key].cost += sale.totalCost;
+      dateMap[key].bills += 1;
     });
 
-    return Object.values(dateMap).sort((a, b) => a.date.localeCompare(b.date));
-  }, [filteredSales]);
+    const sorted = Object.values(dateMap).sort((a, b) => a.date.localeCompare(b.date));
+    if (sorted.length === 1) {
+      const onlyDate = new Date(`${sorted[0].date}T00:00:00`);
+      const prev = new Date(onlyDate);
+      prev.setDate(prev.getDate() - 1);
+      const next = new Date(onlyDate);
+      next.setDate(next.getDate() + 1);
+      return [
+        {
+          label: prev.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          fullLabel: prev.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+          revenue: 0,
+          cost: 0,
+          profit: 0,
+          bills: 0,
+          marginPct: 0,
+        },
+        {
+          ...sorted[0],
+          revenue: Math.round(sorted[0].revenue),
+          cost: Math.round(sorted[0].cost),
+          profit: Math.round(sorted[0].profit),
+          marginPct: sorted[0].revenue > 0 ? Math.round((sorted[0].profit / sorted[0].revenue) * 100) : 0,
+        },
+        {
+          label: next.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          fullLabel: next.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+          revenue: 0,
+          cost: 0,
+          profit: 0,
+          bills: 0,
+          marginPct: 0,
+        },
+      ];
+    }
+
+    return sorted.map((item) => ({
+      ...item,
+      revenue: Math.round(item.revenue),
+      cost: Math.round(item.cost),
+      profit: Math.round(item.profit),
+      marginPct: item.revenue > 0 ? Math.round((item.profit / item.revenue) * 100) : 0,
+    }));
+  }, [filteredSales, timeRange]);
+
+  const peakPerformancePoint = useMemo(() => {
+    return performanceData.reduce(
+      (best, cur) => (cur.revenue > best.revenue ? cur : best),
+      performanceData[0] || { label: '-', fullLabel: '-', revenue: 0, profit: 0, bills: 0 }
+    );
+  }, [performanceData]);
 
   const categoryData = useMemo(() => {
     const catMap: Record<string, number> = {};
@@ -306,9 +461,6 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <h2 className="text-sm sm:text-base font-extrabold tracking-tight">
                 {strings.analytics.todaySummaryTitle}
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-400/30">
-                {strings.analytics.liveCounter}
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed">
               {todayMetrics.revenue > 0 ? (
@@ -503,56 +655,219 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         )}
       </div>
 
-      {/* 6. Charts */}
+      {/* 6. Store Performance Graph & Category Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 app-card p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-2 app-card p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                {strings.analytics.trendTitle}
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>{strings.analytics.trendTitle}</span>
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {strings.analytics.trendSub}
               </p>
             </div>
-            <BarChart3 className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setChartType('composed')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                  chartType === 'composed'
+                    ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+                }`}
+              >
+                Bar &amp; Trend
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartType('area')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                  chartType === 'area'
+                    ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+                }`}
+              >
+                Area Curve
+              </button>
+            </div>
           </div>
 
-          <div className="h-56 sm:h-64 w-full">
-            {trendData.length > 0 ? (
+          {totalSalesRevenue > 0 && (
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                  Peak Slot
+                </div>
+                <div className="font-bold text-slate-900 dark:text-slate-100 truncate mt-0.5 num-tabular">
+                  {peakPerformancePoint.label} ({currency}{peakPerformancePoint.revenue})
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                  Avg Bill Value
+                </div>
+                <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5 num-tabular">
+                  {currency}{avgOrderValue.toFixed(0)}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-900/60">
+                <div className="text-[10px] text-emerald-800 dark:text-emerald-300 font-semibold">
+                  Profit Margin
+                </div>
+                <div className="font-extrabold text-brand-700 dark:text-emerald-400 mt-0.5 num-tabular">
+                  {profitMarginPercent}%
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="h-64 sm:h-72 w-full">
+            {totalSalesRevenue > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
-                  <XAxis dataKey="displayDate" fontSize={11} stroke="#64748b" tickLine={false} />
-                  <YAxis width={45} fontSize={11} stroke="#64748b" tickLine={false} />
-                  <Tooltip
-                    formatter={(val: any) => [`${currency}${Number(val || 0).toFixed(2)}`]}
-                    contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderColor: '#334155',
-                      borderRadius: '0.75rem',
-                      color: '#f8fafc',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                  <Area
-                    type="monotone"
-                    dataKey="revenue"
-                    name={strings.analytics.cardTotalSales}
-                    stroke="#047857"
-                    fill="#d1fae5"
-                    strokeWidth={2}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="profit"
-                    name={strings.analytics.cardNetProfit}
-                    stroke="#10B981"
-                    fill="#ecfdf5"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
+                {chartType === 'composed' ? (
+                  <ComposedChart
+                    data={performanceData}
+                    margin={{ top: 10, right: 12, left: -8, bottom: 0 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.22} vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      fontSize={11}
+                      stroke="#64748b"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      width={48}
+                      fontSize={11}
+                      stroke="#64748b"
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(v) => `${currency}${v}`}
+                    />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const row = payload[0].payload as {
+                          fullLabel: string;
+                          revenue: number;
+                          cost: number;
+                          profit: number;
+                          bills: number;
+                          marginPct: number;
+                        };
+                        return (
+                          <div className="rounded-xl bg-slate-900 text-slate-100 border border-slate-700 shadow-lg p-3 text-xs space-y-1.5 min-w-[170px]">
+                            <div className="font-bold text-white border-b border-slate-700 pb-1 flex justify-between gap-3">
+                              <span>{row.fullLabel}</span>
+                              <span className="text-slate-400">{row.bills} bills</span>
+                            </div>
+                            <div className="flex justify-between gap-4">
+                              <span className="text-emerald-300">{strings.analytics.cardTotalSales}</span>
+                              <span className="font-bold num-tabular">{currency}{row.revenue}</span>
+                            </div>
+                            <div className="flex justify-between gap-4">
+                              <span className="text-slate-400">Wholesale Cost</span>
+                              <span className="font-semibold num-tabular">{currency}{row.cost}</span>
+                            </div>
+                            <div className="flex justify-between gap-4">
+                              <span className="text-emerald-400">{strings.analytics.cardNetProfit}</span>
+                              <span className="font-extrabold text-emerald-400 num-tabular">
+                                +{currency}{row.profit} ({row.marginPct}%)
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+                    <Bar
+                      dataKey="revenue"
+                      name={strings.analytics.cardTotalSales}
+                      fill="#047857"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={32}
+                    />
+                    <Bar
+                      dataKey="cost"
+                      name="Wholesale Cost"
+                      fill="#94a3b8"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={24}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="profit"
+                      name={strings.analytics.cardNetProfit}
+                      stroke="#10b981"
+                      strokeWidth={3}
+                      dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#ffffff' }}
+                      activeDot={{ r: 6 }}
+                    />
+                  </ComposedChart>
+                ) : (
+                  <AreaChart
+                    data={performanceData}
+                    margin={{ top: 10, right: 12, left: -8, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#047857" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#047857" stopOpacity={0.02} />
+                      </linearGradient>
+                      <linearGradient id="profGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.22} vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      fontSize={11}
+                      stroke="#64748b"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      width={48}
+                      fontSize={11}
+                      stroke="#64748b"
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(v) => `${currency}${v}`}
+                    />
+                    <Tooltip
+                      formatter={(val: any) => [`${currency}${Number(val || 0).toFixed(2)}`]}
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        borderColor: '#334155',
+                        borderRadius: '0.75rem',
+                        color: '#f8fafc',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+                    <Area
+                      type="monotone"
+                      dataKey="revenue"
+                      name={strings.analytics.cardTotalSales}
+                      stroke="#047857"
+                      fill="url(#revGrad)"
+                      strokeWidth={2.5}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="profit"
+                      name={strings.analytics.cardNetProfit}
+                      stroke="#10B981"
+                      fill="url(#profGrad)"
+                      strokeWidth={2.5}
+                    />
+                  </AreaChart>
+                )}
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex items-center justify-center text-xs text-slate-400">
@@ -562,7 +877,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
         </div>
 
-        <div className="app-card p-4 sm:p-5 space-y-3">
+        <div className="app-card p-4 sm:p-5 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -575,7 +890,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             <PieChart className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
           </div>
 
-          <div className="h-56 sm:h-64 w-full flex items-center justify-center">
+          <div className="h-48 w-full flex items-center justify-center">
             {categoryData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsPie>
@@ -583,9 +898,9 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     data={categoryData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={42}
-                    outerRadius={72}
-                    paddingAngle={2}
+                    innerRadius={44}
+                    outerRadius={74}
+                    paddingAngle={3}
                     dataKey="value"
                   >
                     {categoryData.map((entry, index) => (
@@ -601,13 +916,38 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                       fontSize: '12px',
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '10px' }} />
                 </RechartsPie>
               </ResponsiveContainer>
             ) : (
               <span className="text-xs text-slate-400">{strings.analytics.noSalesForRange}</span>
             )}
           </div>
+
+          {categoryData.length > 0 && (
+            <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              {categoryData.slice(0, 5).map((cat) => {
+                const share =
+                  totalSalesRevenue > 0 ? Math.round((cat.value / totalSalesRevenue) * 100) : 0;
+                return (
+                  <div key={cat.name} className="flex items-center justify-between text-xs gap-2">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: cat.color }}
+                      />
+                      <span className="font-semibold text-slate-700 dark:text-slate-300 truncate">
+                        {cat.name}
+                      </span>
+                    </span>
+                    <span className="font-bold text-slate-900 dark:text-slate-100 shrink-0 num-tabular">
+                      {currency}{cat.value.toFixed(0)}{' '}
+                      <span className="text-[10px] font-medium text-slate-400">({share}%)</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

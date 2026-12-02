@@ -91,9 +91,6 @@ export const AiBusinessAdvisor: React.FC<AiBusinessAdvisorProps> = ({
               <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">
                 {language === 'hi' ? 'दुकान AI बिज़नेस एडवाइज़र' : 'Store Smart Advisor'}
               </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-brand-700 dark:text-emerald-300">
-                Live Insights
-              </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {language === 'hi'
