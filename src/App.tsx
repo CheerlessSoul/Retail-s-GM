@@ -1,7 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { db } from './db';
 import { initializeDatabase, loadSampleDemoData } from './db/seedData';
 import { sound } from './services/soundService';
+import { supabase } from './services/supabaseClient';
+import {
+  cloudSyncService,
+  clearLocalUserData,
+  hydrateSessionFromCloud,
+  subscribeCloudSyncState,
+  type CloudSyncState,
+} from './services/cloudSyncService';
+import { AuthScreen } from './components/auth/AuthScreen';
 import type {
   Product,
   ProductBatch,
@@ -53,6 +63,15 @@ export const App: React.FC = () => {
     storeType: 'grocery',
   });
 
+  const [authSession, setAuthSession] = useState<Session | null>(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+  const [syncState, setSyncState] = useState<CloudSyncState>('idle');
+  const [authTheme, setAuthTheme] = useState<'light' | 'dark'>(() =>
+    localStorage.getItem('retails_gm_theme') === 'dark' ? 'dark' : 'light'
+  );
+  const activeUserIdRef = useRef<string | null>(null);
+
   const [isLoading, setIsLoading] = useState(true);
   const [isPosOpen, setIsPosOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -69,7 +88,7 @@ export const App: React.FC = () => {
   });
 
   useHardwareScanner({
-    enabled: true,
+    enabled: Boolean(authSession) && !isPasswordRecovery,
     onScan: (scannedBarcode) => {
       sound.playScannerBeep();
       const matched = products.find(
@@ -111,6 +130,7 @@ export const App: React.FC = () => {
     }>
   ) => {
     const result = await db.bulkRecordSales(salesToRecord);
+    void cloudSyncService.pushAllLocalToCloud();
     await refreshData();
     addToast(
       'Sales Recorded Successfully',
@@ -121,6 +141,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!authSession || isPasswordRecovery) return;
       const target = e.target as HTMLElement;
       if (
         target.tagName === 'INPUT' ||
@@ -144,7 +165,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [authSession, isPasswordRecovery]);
 
   const addToast = (
     title: string,
@@ -234,10 +255,86 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    refreshData();
+    applyTheme(authTheme);
+  }, [authTheme]);
+
+  useEffect(() => {
+    const unsubSync = subscribeCloudSyncState(setSyncState);
+    let isMounted = true;
+
+    const initAuth = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!isMounted) return;
+        const session = data.session;
+        if (session?.user) {
+          activeUserIdRef.current = session.user.id;
+          setAuthSession(session);
+          await hydrateSessionFromCloud(session.user);
+          if (isMounted) await refreshData();
+        } else {
+          setAuthSession(null);
+          setIsLoading(false);
+        }
+      } catch {
+        if (isMounted) {
+          setAuthSession(null);
+          setIsLoading(false);
+        }
+      } finally {
+        if (isMounted) setIsAuthChecking(false);
+      }
+    };
+
+    void initAuth();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!isMounted) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+        setAuthSession(session);
+        setIsAuthChecking(false);
+        return;
+      }
+
+      if (event === 'SIGNED_OUT' || !session?.user) {
+        activeUserIdRef.current = null;
+        setIsPasswordRecovery(false);
+        setAuthSession(null);
+        setProducts([]);
+        setBatches([]);
+        setStockHistory([]);
+        setSales([]);
+        setIsSetupModalOpen(false);
+        setIsSettingsOpen(false);
+        setIsPosOpen(false);
+        void clearLocalUserData();
+        setIsLoading(false);
+        setIsAuthChecking(false);
+        return;
+      }
+
+      if (session.user.id !== activeUserIdRef.current) {
+        activeUserIdRef.current = session.user.id;
+        setAuthSession(session);
+        setIsLoading(true);
+        void (async () => {
+          await hydrateSessionFromCloud(session.user);
+          if (isMounted) await refreshData();
+        })();
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unsubSync();
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   const applyTheme = (theme: 'light' | 'dark') => {
+    localStorage.setItem('retails_gm_theme', theme);
+    setAuthTheme(theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
@@ -245,10 +342,30 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleToggleAuthTheme = () => {
+    const nextTheme: 'light' | 'dark' = authTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    await clearLocalUserData();
+    activeUserIdRef.current = null;
+    setAuthSession(null);
+    setProducts([]);
+    setBatches([]);
+    setStockHistory([]);
+    setSales([]);
+    setIsSettingsOpen(false);
+    setIsSetupModalOpen(false);
+    setIsPosOpen(false);
+  };
+
   const handleLoadDemoData = async () => {
     setIsLoading(true);
     try {
       await loadSampleDemoData();
+      void cloudSyncService.clearStoreData().then(() => cloudSyncService.pushAllLocalToCloud());
       await refreshData();
       addToast(
         'Demo Store Loaded!',
@@ -268,6 +385,7 @@ export const App: React.FC = () => {
     setSettings(updated);
     applyTheme(newTheme);
     await db.settings.put(updated);
+    void cloudSyncService.syncSettings(updated);
   };
 
   const today = new Date();
@@ -326,9 +444,11 @@ export const App: React.FC = () => {
   ) => {
     if (!settings.isOnboarded && products.length > 0) {
       await db.clearAllStoreData();
+      void cloudSyncService.clearStoreData();
     }
 
     await db.settings.put(newSettings);
+    void cloudSyncService.syncSettings(newSettings);
     setSettings(newSettings);
     if (newSettings.language) {
       setLanguage(newSettings.language);
@@ -363,6 +483,7 @@ export const App: React.FC = () => {
     }>
   ) => {
     await db.bulkAddProductsWithBatches(items);
+    void cloudSyncService.pushAllLocalToCloud();
     await refreshData();
     addToast('Import Complete', `Added ${items.length} products to your store`, 'success');
   };
@@ -381,9 +502,10 @@ export const App: React.FC = () => {
     mfgDate?: string;
     quantity: number;
   }) => {
+    const newProdId = `prod_${Date.now()}`;
     await db.addProductWithBatch(
       {
-        id: `prod_${Date.now()}`,
+        id: newProdId,
         name: productData.name,
         brand: productData.brand,
         category: productData.category,
@@ -400,6 +522,18 @@ export const App: React.FC = () => {
         quantity: productData.quantity,
       }
     );
+    const [savedProd, savedBatches, allHistory] = await Promise.all([
+      db.products.get(newProdId),
+      db.batches.where('productId').equals(newProdId).toArray(),
+      db.stockHistory.toArray(),
+    ]);
+    if (savedProd) {
+      void cloudSyncService.syncUpsertBundle({
+        products: [savedProd],
+        batches: savedBatches,
+        history: allHistory.filter((h) => h.productId === newProdId),
+      });
+    }
     await refreshData();
     addToast(
       'Product Added',
@@ -418,7 +552,20 @@ export const App: React.FC = () => {
       notes?: string;
     }
   ) => {
-    await db.addBatchToProduct(productId, batchData);
+    const newBatch = await db.addBatchToProduct(productId, batchData);
+    const [updatedProd, allHistory] = await Promise.all([
+      db.products.get(productId),
+      db.stockHistory.toArray(),
+    ]);
+    const latestHist = allHistory
+      .filter((h) => h.productId === productId)
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+      .slice(0, 1);
+    void cloudSyncService.syncUpsertBundle({
+      products: updatedProd ? [updatedProd] : [],
+      batches: [newBatch],
+      history: latestHist,
+    });
     await refreshData();
     addToast(
       'Batch Added',
@@ -429,6 +576,7 @@ export const App: React.FC = () => {
 
   const handleUpdateProduct = async (updatedProduct: Product) => {
     await db.products.put(updatedProduct);
+    void cloudSyncService.syncProducts([updatedProduct]);
     await refreshData();
     addToast('Product Updated', `${updatedProduct.name} details saved`, 'success');
   };
@@ -441,6 +589,7 @@ export const App: React.FC = () => {
         await db.batches.delete(b.id);
       }
     });
+    void cloudSyncService.deleteProduct(productId);
     await refreshData();
     addToast('Product Deleted', 'Product and related inventory records removed', 'info');
   };
@@ -449,6 +598,20 @@ export const App: React.FC = () => {
     const batch = batches.find((b) => b.id === batchId);
     if (!batch) return;
     await db.adjustStock(productId, batchId, -batch.quantity, 'expired_removal', reason);
+    const [updatedProd, updatedBatch, allHistory] = await Promise.all([
+      db.products.get(productId),
+      db.batches.get(batchId),
+      db.stockHistory.toArray(),
+    ]);
+    const latestHist = allHistory
+      .filter((h) => h.productId === productId)
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+      .slice(0, 1);
+    void cloudSyncService.syncUpsertBundle({
+      products: updatedProd ? [updatedProd] : [],
+      batches: updatedBatch ? [updatedBatch] : [],
+      history: latestHist,
+    });
     await refreshData();
     addToast('Expired Stock Disposed', `Quarantined batch disposed (${reason})`, 'info');
   };
@@ -460,6 +623,8 @@ export const App: React.FC = () => {
       sellingPrice: newSellingPrice,
       updatedAt: new Date().toISOString(),
     });
+    const updatedProd = await db.products.get(productId);
+    if (updatedProd) void cloudSyncService.syncProducts([updatedProd]);
     await refreshData();
     addToast(
       'Clearance Price Set',
@@ -476,6 +641,20 @@ export const App: React.FC = () => {
     reason: string
   ) => {
     await db.adjustStock(productId, batchId, quantityDelta, type, reason);
+    const [updatedProd, updatedBatch, allHistory] = await Promise.all([
+      db.products.get(productId),
+      db.batches.get(batchId),
+      db.stockHistory.toArray(),
+    ]);
+    const latestHist = allHistory
+      .filter((h) => h.productId === productId)
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+      .slice(0, 1);
+    void cloudSyncService.syncUpsertBundle({
+      products: updatedProd ? [updatedProd] : [],
+      batches: updatedBatch ? [updatedBatch] : [],
+      history: latestHist,
+    });
     await refreshData();
     addToast(
       'Stock Adjusted',
@@ -490,6 +669,19 @@ export const App: React.FC = () => {
     customerName?: string
   ) => {
     const sale = await db.processSale(cart, paymentMethod, customerName);
+    const affectedProdIds = Array.from(new Set(sale.items.map((i) => i.productId)));
+    const affectedBatchIds = Array.from(new Set(sale.items.map((i) => i.batchId)));
+    const [allProds, allBatches, allHist] = await Promise.all([
+      db.products.toArray(),
+      db.batches.toArray(),
+      db.stockHistory.toArray(),
+    ]);
+    void cloudSyncService.syncUpsertBundle({
+      products: allProds.filter((p) => affectedProdIds.includes(p.id)),
+      batches: allBatches.filter((b) => affectedBatchIds.includes(b.id)),
+      history: allHist.filter((h) => h.reason.includes(sale.receiptNumber)),
+      sales: [sale],
+    });
     await refreshData();
     addToast(
       `Sale Complete (#${sale.receiptNumber})`,
@@ -501,6 +693,7 @@ export const App: React.FC = () => {
 
   const handleSaveSettings = async (newSettings: ShopSettings) => {
     await db.settings.put(newSettings);
+    void cloudSyncService.syncSettings(newSettings);
     setSettings(newSettings);
     applyTheme(newSettings.theme);
     sound.setEnabled(newSettings.soundEnabled);
@@ -516,11 +709,40 @@ export const App: React.FC = () => {
     isScannerHubOpen ||
     isAddProductOpen;
 
+  if (isAuthChecking) {
+    return (
+      <div className="min-h-dvh bg-[#f4f6f8] dark:bg-[#0b1117] flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
+        <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-sm font-bold tracking-wide">Connecting to Retail&apos;s GM Cloud...</p>
+      </div>
+    );
+  }
+
+  if (!authSession || isPasswordRecovery) {
+    return (
+      <AuthScreen
+        theme={authTheme}
+        onToggleTheme={handleToggleAuthTheme}
+        isPasswordRecovery={isPasswordRecovery}
+        onRecoveryComplete={() => {
+          setIsPasswordRecovery(false);
+          if (authSession?.user) {
+            activeUserIdRef.current = authSession.user.id;
+            void (async () => {
+              await hydrateSessionFromCloud(authSession.user);
+              await refreshData();
+            })();
+          }
+        }}
+      />
+    );
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-dvh bg-[#f4f6f8] dark:bg-[#0b1117] flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
         <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-bold tracking-wide">Loading Retail's GM...</p>
+        <p className="text-sm font-bold tracking-wide">Loading Retail&apos;s GM...</p>
       </div>
     );
   }
@@ -544,6 +766,9 @@ export const App: React.FC = () => {
         theme={settings.theme}
         onToggleTheme={handleToggleTheme}
         shopName={settings.shopName}
+        userEmail={authSession.user.email}
+        cloudSyncState={syncState}
+        onSignOut={handleSignOut}
       />
 
       {/* Responsive Workspace Shell */}
@@ -661,6 +886,9 @@ export const App: React.FC = () => {
             setIsSettingsOpen(false);
             setActiveTab('guide');
           }}
+          userEmail={authSession.user.email}
+          cloudSyncState={syncState}
+          onSignOut={handleSignOut}
         />
       )}
 

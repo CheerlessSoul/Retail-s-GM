@@ -13,7 +13,6 @@ import {
   X,
   AlertTriangle,
   Clock,
-  CheckCircle2,
   ShieldAlert,
 } from 'lucide-react';
 import type { Product, ProductBatch } from '../../types';
@@ -126,7 +125,7 @@ export const ProductList: React.FC<ProductListProps> = ({
 
   const getExpiryBadge = (expStr?: string) => {
     const diffDays = parseDaysRemaining(expStr);
-    if (diffDays === null) return null;
+    if (diffDays === null || diffDays > 30) return null;
 
     if (diffDays <= 0) {
       return (
@@ -144,25 +143,17 @@ export const ProductList: React.FC<ProductListProps> = ({
         </span>
       );
     }
-    if (diffDays <= 30) {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
-          <Clock className="w-3 h-3" aria-hidden="true" />
-          {diffDays}{strings.products.daysLeft}
-        </span>
-      );
-    }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 shrink-0">
-        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-        {strings.products.safeBadge}
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
+        <Clock className="w-3 h-3" aria-hidden="true" />
+        {diffDays}{strings.products.daysLeft}
       </span>
     );
   };
 
   const getShelfLifeBar = (expStr?: string) => {
     const diffDays = parseDaysRemaining(expStr);
-    if (diffDays === null) return null;
+    if (diffDays === null || diffDays > 30) return null;
 
     if (diffDays <= 0) {
       return (
@@ -196,19 +187,16 @@ export const ProductList: React.FC<ProductListProps> = ({
       );
     }
 
-    const pct = Math.min(100, Math.max(25, Math.round((diffDays / 90) * 100)));
+    const pct = Math.max(20, Math.min(100, Math.round((diffDays / 30) * 100)));
     return (
       <div className="mt-2.5 space-y-1">
-        <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+        <div className="flex justify-between text-[10px] text-amber-700 dark:text-amber-400 font-semibold">
           <span>
-            {strings.products.freshShelfLife} ({diffDays}d)
-          </span>
-          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-            {strings.products.goodStatus}
+            {diffDays}{strings.products.daysLeft}
           </span>
         </div>
         <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
-          <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${pct}%` }} />
+          <div className="bg-amber-500 h-full rounded-full" style={{ width: `${pct}%` }} />
         </div>
       </div>
     );
@@ -227,9 +215,6 @@ export const ProductList: React.FC<ProductListProps> = ({
               {products.length}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            {strings.products.subtitle}
-          </p>
         </div>
 
         {/* Clean Action Buttons: Evenly balanced 2-column grid on mobile, inline row on desktop */}
@@ -559,7 +544,15 @@ export const ProductList: React.FC<ProductListProps> = ({
                             {currency}{product.sellingPrice.toFixed(2)}
                           </td>
                           <td className="px-4 py-3">
-                            {earliest ? getExpiryBadge(earliest.expiryDate) : '-'}
+                            {earliest ? (
+                              getExpiryBadge(earliest.expiryDate) || (
+                                <span className="text-slate-500 dark:text-slate-400 num-tabular">
+                                  {earliest.expiryDate}
+                                </span>
+                              )
+                            ) : (
+                              '-'
+                            )}
                           </td>
                         </tr>
                       );

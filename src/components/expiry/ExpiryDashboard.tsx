@@ -37,7 +37,8 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
     batch: ProductBatch;
     product: Product;
   } | null>(null);
-  const [discountPercent, setDiscountPercent] = useState<number>(30);
+  const [discountPercent, setDiscountPercent] = useState<string>('25');
+  const [customPriceInput, setCustomPriceInput] = useState<string>('');
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -99,11 +100,62 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
       .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
   })();
 
+  const openClearanceModal = (batch: ProductBatch, product: Product) => {
+    const defaultPct = 25;
+    const defaultNewPrice = Math.max(1, Math.round(product.sellingPrice * (1 - defaultPct / 100)));
+    setDiscountPercent(String(defaultPct));
+    setCustomPriceInput(String(defaultNewPrice));
+    setClearanceModalBatch({ batch, product });
+  };
+
+  const handleSelectDiscountPreset = (pct: number) => {
+    if (!clearanceModalBatch) return;
+    setDiscountPercent(String(pct));
+    const computed = Math.max(
+      1,
+      Math.round(clearanceModalBatch.product.sellingPrice * (1 - pct / 100))
+    );
+    setCustomPriceInput(String(computed));
+  };
+
+  const handleCustomDiscountChange = (val: string) => {
+    setDiscountPercent(val);
+    if (!clearanceModalBatch) return;
+    const parsed = parseFloat(val);
+    if (!Number.isNaN(parsed)) {
+      const clamped = Math.max(0, Math.min(99, parsed));
+      const computed = Math.max(
+        1,
+        Math.round(clearanceModalBatch.product.sellingPrice * (1 - clamped / 100))
+      );
+      setCustomPriceInput(String(computed));
+    }
+  };
+
+  const handleCustomPriceChange = (val: string) => {
+    setCustomPriceInput(val);
+    if (!clearanceModalBatch) return;
+    const parsedPrice = parseFloat(val);
+    const orig = clearanceModalBatch.product.sellingPrice;
+    if (!Number.isNaN(parsedPrice) && orig > 0) {
+      const pct = Math.max(0, Math.min(99, ((orig - parsedPrice) / orig) * 100));
+      setDiscountPercent(Number.isInteger(pct) ? String(pct) : pct.toFixed(1));
+    }
+  };
+
+  const resolvedNewPrice = (() => {
+    if (!clearanceModalBatch) return 1;
+    const parsedPrice = parseFloat(customPriceInput);
+    if (!Number.isNaN(parsedPrice) && parsedPrice > 0) {
+      return Math.round(parsedPrice * 100) / 100;
+    }
+    const pct = Math.max(0, Math.min(99, parseFloat(discountPercent) || 0));
+    return Math.max(1, Math.round(clearanceModalBatch.product.sellingPrice * (1 - pct / 100)));
+  })();
+
   const handleApplyClearance = async () => {
     if (!clearanceModalBatch) return;
-    const { product } = clearanceModalBatch;
-    const newPrice = Math.max(1, Math.round(product.sellingPrice * (1 - discountPercent / 100)));
-    await onClearanceBatch(product.id, newPrice);
+    await onClearanceBatch(clearanceModalBatch.product.id, resolvedNewPrice);
     setClearanceModalBatch(null);
   };
 
@@ -140,36 +192,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
         <h1 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
           {strings.expiry.title}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          {strings.expiry.subtitle}
-        </p>
       </div>
-
-      {/* Critical Alert Banner */}
-      {expiredBatches.length > 0 && (
-        <div className="p-3.5 sm:p-4 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-900/70 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
-              <ShieldAlert className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold text-red-900 dark:text-red-200">
-                {expiredBatches.length} Expired Product Batch{expiredBatches.length > 1 ? 'es' : ''} Quarantined
-              </h3>
-              <p className="text-[11px] sm:text-xs text-red-700 dark:text-red-300 mt-0.5">
-                {strings.expiry.criticalAlertDesc}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFilterMode('expired')}
-            className="w-full sm:w-auto min-h-[40px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition-colors shrink-0"
-          >
-            {strings.expiry.btnReviewExpired}
-          </button>
-        </div>
-      )}
 
       {/* Interactive Filter KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
@@ -455,7 +478,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
               ) : isUrgent || isUpcoming ? (
                 <button
                   type="button"
-                  onClick={() => setClearanceModalBatch({ batch, product })}
+                  onClick={() => openClearanceModal(batch, product)}
                   className="w-full min-h-[42px] px-3 py-2 text-xs font-bold text-orange-800 dark:text-orange-200 bg-orange-100 dark:bg-orange-950/60 hover:bg-orange-200 rounded-xl flex items-center justify-center gap-1.5"
                 >
                   <Tag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -611,7 +634,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                         ) : isUrgent || isUpcoming ? (
                           <button
                             type="button"
-                            onClick={() => setClearanceModalBatch({ batch, product })}
+                            onClick={() => openClearanceModal(batch, product)}
                             className="px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 dark:text-orange-300 bg-orange-100 dark:bg-orange-950/60 hover:bg-orange-200 rounded-lg transition-colors flex items-center gap-1"
                           >
                             <Tag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -690,38 +713,99 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {strings.expiry.discountLabel}
-              </label>
-              <div className="grid grid-cols-4 gap-2 mb-3">
-                {[15, 25, 35, 50].map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    onClick={() => setDiscountPercent(pct)}
-                    className={`min-h-[42px] py-2 text-xs font-bold rounded-xl border transition-colors ${
-                      discountPercent === pct
-                        ? 'bg-orange-600 text-white border-orange-600 shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                    }`}
-                  >
-                    {pct}% Off
-                  </button>
-                ))}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                  {strings.expiry.discountLabel}
+                </label>
+                <div className="grid grid-cols-5 gap-1.5 mb-3">
+                  {[10, 15, 25, 35, 50].map((pct) => {
+                    const isSelected = Number(discountPercent) === pct;
+                    return (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => handleSelectDiscountPreset(pct)}
+                        className={`min-h-[40px] py-1.5 text-xs font-bold rounded-xl border transition-colors ${
+                          isSelected
+                            ? 'bg-orange-600 text-white border-orange-600 shadow-xs'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        {pct}%
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="p-3.5 bg-orange-50 dark:bg-orange-950/30 rounded-xl border border-orange-200 dark:border-orange-900/50 flex justify-between items-center text-xs">
-                <span className="text-orange-800 dark:text-orange-300 font-semibold">
-                  {strings.expiry.newPriceLabel}
-                </span>
-                <span className="text-xl font-extrabold text-orange-600 dark:text-orange-400 num-tabular">
-                  {currency}
-                  {Math.max(
-                    1,
-                    Math.round(clearanceModalBatch.product.sellingPrice * (1 - discountPercent / 100))
-                  )}
-                </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    Custom Discount (%)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      step="0.5"
+                      value={discountPercent}
+                      onChange={(e) => handleCustomDiscountChange(e.target.value)}
+                      placeholder="e.g. 20"
+                      className="w-full min-h-[42px] pl-3 pr-7 py-2 text-base sm:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-orange-500 num-tabular"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      %
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                    Custom Final Price ({currency})
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      {currency}
+                    </span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="0.5"
+                      value={customPriceInput}
+                      onChange={(e) => handleCustomPriceChange(e.target.value)}
+                      placeholder="Custom price"
+                      className="w-full min-h-[42px] pl-7 pr-3 py-2 text-base sm:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-orange-500 num-tabular"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3.5 bg-orange-50 dark:bg-orange-950/30 rounded-xl border border-orange-200 dark:border-orange-900/50 space-y-1 text-xs">
+                <div className="flex justify-between items-center">
+                  <span className="text-orange-800 dark:text-orange-300 font-semibold">
+                    {strings.expiry.newPriceLabel}
+                  </span>
+                  <span className="text-xl font-extrabold text-orange-600 dark:text-orange-400 num-tabular">
+                    {currency}
+                    {resolvedNewPrice}
+                  </span>
+                </div>
+                <div className="flex justify-between text-[11px] text-slate-600 dark:text-slate-400 num-tabular">
+                  <span>Discount Applied: {discountPercent || '0'}% off</span>
+                  <span
+                    className={
+                      resolvedNewPrice >= clearanceModalBatch.product.costPrice
+                        ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                        : 'text-red-600 dark:text-red-400 font-semibold'
+                    }
+                  >
+                    {resolvedNewPrice >= clearanceModalBatch.product.costPrice
+                      ? `+${currency}${(resolvedNewPrice - clearanceModalBatch.product.costPrice).toFixed(1)} margin`
+                      : `Below cost by ${currency}${(clearanceModalBatch.product.costPrice - resolvedNewPrice).toFixed(1)}`}
+                  </span>
+                </div>
               </div>
             </div>
 

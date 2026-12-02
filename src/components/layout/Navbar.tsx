@@ -16,12 +16,15 @@ import {
   FileSpreadsheet,
   Upload,
   Globe,
-  ShieldCheck,
-  ShieldAlert,
+  Cloud,
+  CloudOff,
+  RefreshCw,
+  LogOut,
   ChevronRight,
 } from 'lucide-react';
 import type { ActiveTab } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import type { CloudSyncState } from '../../services/cloudSyncService';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -39,6 +42,9 @@ interface NavbarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   shopName: string;
+  userEmail?: string;
+  cloudSyncState?: CloudSyncState;
+  onSignOut?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -57,6 +63,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   theme,
   onToggleTheme,
   shopName,
+  userEmail,
+  cloudSyncState,
+  onSignOut,
 }) => {
   const { strings, language, setLanguage, supportedLanguages } = useLanguage();
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -331,6 +340,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               {currentLangInfo.flag} {currentLangInfo.nativeName}
             </span>
           </button>
+
+          {userEmail && onSignOut && (
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 px-1">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {userEmail}
+              </span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -343,20 +369,30 @@ export const Navbar: React.FC<NavbarProps> = ({
           <h2 className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
             {getActiveTabTitle()}
           </h2>
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-              expiredCount === 0
-                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
-            }`}
-          >
-            {expiredCount === 0 ? (
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            ) : (
-              <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-            )}
-            <span>{expiredCount === 0 ? 'Shelf Safe' : `${expiredCount} Expired Blocked`}</span>
-          </span>
+          {cloudSyncState && (
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                cloudSyncState === 'offline'
+                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+                  : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+              }`}
+            >
+              {cloudSyncState === 'syncing' ? (
+                <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />
+              ) : cloudSyncState === 'offline' ? (
+                <CloudOff className="w-3 h-3" aria-hidden="true" />
+              ) : (
+                <Cloud className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>
+                {cloudSyncState === 'syncing'
+                  ? 'Syncing...'
+                  : cloudSyncState === 'offline'
+                  ? 'Saved Locally'
+                  : 'Cloud Synced'}
+              </span>
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -403,15 +439,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 truncate leading-tight">
                 {shopName || strings.nav.brand}
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                <span className="truncate font-medium text-brand-700 dark:text-emerald-400">
-                  {getActiveTabTitle()}
-                </span>
-                {expiredCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-950/70 text-red-700 dark:text-red-300 text-[9px] font-bold shrink-0">
-                    {expiredCount} Expired
-                  </span>
-                )}
+              <div className="text-[11px] font-medium text-brand-700 dark:text-emerald-400 truncate leading-tight mt-0.5">
+                {getActiveTabTitle()}
               </div>
             </div>
           </button>
@@ -618,19 +647,50 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            {/* Drawer Bottom Settings Action */}
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 pb-safe">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileDrawerOpen(false);
-                  onOpenSettings();
-                }}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm flex items-center justify-center gap-2"
-              >
-                <Settings className="w-4 h-4" aria-hidden="true" />
-                <span>{strings.nav.settingsBtn}</span>
-              </button>
+            {/* Drawer Bottom Settings & Account Actions */}
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800 pb-safe space-y-2">
+              {userEmail && (
+                <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="truncate">{userEmail}</span>
+                  {cloudSyncState && (
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                      {cloudSyncState === 'offline'
+                        ? 'Local Cache'
+                        : cloudSyncState === 'syncing'
+                        ? 'Syncing...'
+                        : 'Synced'}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className={`grid ${onSignOut ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileDrawerOpen(false);
+                    onOpenSettings();
+                  }}
+                  className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  <Settings className="w-4 h-4" aria-hidden="true" />
+                  <span>{strings.nav.settingsBtn}</span>
+                </button>
+
+                {onSignOut && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileDrawerOpen(false);
+                      onSignOut();
+                    }}
+                    className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 font-bold text-sm flex items-center justify-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
