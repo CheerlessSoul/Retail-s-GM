@@ -270,6 +270,9 @@ export const App: React.FC = () => {
         if (session?.user) {
           activeUserIdRef.current = session.user.id;
           setAuthSession(session);
+          if (window.location.hash.includes('access_token=') || window.location.search.includes('code=')) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
           await hydrateSessionFromCloud(session.user);
           if (isMounted) await refreshData();
         } else {
@@ -317,6 +320,9 @@ export const App: React.FC = () => {
       if (session.user.id !== activeUserIdRef.current) {
         activeUserIdRef.current = session.user.id;
         setAuthSession(session);
+        if (window.location.hash.includes('access_token=') || window.location.search.includes('code=')) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
         setIsLoading(true);
         void (async () => {
           await hydrateSessionFromCloud(session.user);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Store,
   Mail,
@@ -31,6 +31,27 @@ interface AuthScreenProps {
 
 type AuthMode = 'login' | 'signup' | 'forgot';
 
+const PRODUCTION_APP_URL = 'https://retail-s-gm.vercel.app';
+const DEMO_LOGIN_EMAIL = 'demo@retailsgm.app';
+
+function getAuthRedirectUrl(): string {
+  if (typeof window === 'undefined') return PRODUCTION_APP_URL;
+  const origin = window.location.origin;
+  if (!origin || origin === 'null') return PRODUCTION_APP_URL;
+  if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+    return PRODUCTION_APP_URL;
+  }
+  return origin;
+}
+
+function resolveLoginEmail(identifier: string): string {
+  const trimmed = identifier.trim();
+  if (!trimmed.includes('@') && trimmed.toLowerCase() === 'demo') {
+    return DEMO_LOGIN_EMAIL;
+  }
+  return trimmed;
+}
+
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   theme,
   onToggleTheme,
@@ -56,6 +77,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState<string | null>(null);
   const [needsEmailResend, setNeedsEmailResend] = useState(false);
 
+  useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const searchParams = new URLSearchParams(window.location.search);
+    const errorCode = hashParams.get('error_code') || searchParams.get('error_code');
+    const errorDesc = hashParams.get('error_description') || searchParams.get('error_description');
+    const authError = hashParams.get('error') || searchParams.get('error');
+
+    if (authError || errorDesc || errorCode) {
+      if (errorCode === 'otp_expired') {
+        setInfoMessage(
+          'Your confirmation link was already used or expired. If you clicked it, please Log In directly below.'
+        );
+      } else {
+        setErrorMessage(
+          errorDesc
+            ? decodeURIComponent(errorDesc.replace(/\+/g, ' '))
+            : 'Authentication redirect error. Please try signing in.'
+        );
+      }
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+
   const resetFeedback = () => {
     setErrorMessage(null);
     setInfoMessage(null);
@@ -69,7 +113,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   const handleResendConfirmation = async () => {
-    const targetEmail = (pendingConfirmationEmail || email).trim();
+    const targetEmail = resolveLoginEmail(pendingConfirmationEmail || email);
     if (!targetEmail) return;
     setIsSubmitting(true);
     resetFeedback();
@@ -77,7 +121,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email: targetEmail,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: getAuthRedirectUrl() },
       });
       if (error) {
         setErrorMessage(error.message);
@@ -95,9 +139,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     e.preventDefault();
     resetFeedback();
 
-    const cleanEmail = email.trim();
+    const cleanEmail = resolveLoginEmail(email);
     if (!cleanEmail || !password) {
-      setErrorMessage('Please enter both your email address and password.');
+      setErrorMessage('Please enter both your email or username and password.');
       return;
     }
 
@@ -130,7 +174,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     resetFeedback();
 
     const cleanEmail = email.trim();
-    if (!cleanEmail) {
+    if (!cleanEmail || !cleanEmail.includes('@')) {
       setErrorMessage('Please enter a valid email address.');
       return;
     }
@@ -156,7 +200,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         email: cleanEmail,
         password,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: getAuthRedirectUrl(),
           data: {
             store_name: storeName.trim(),
             owner_name: ownerName.trim(),
@@ -190,8 +234,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     e.preventDefault();
     resetFeedback();
 
-    const cleanEmail = email.trim();
-    if (!cleanEmail) {
+    const cleanEmail = resolveLoginEmail(email);
+    if (!cleanEmail || !cleanEmail.includes('@')) {
       setErrorMessage('Enter your registered email address to receive a reset link.');
       return;
     }
@@ -199,7 +243,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setIsSubmitting(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: window.location.origin,
+        redirectTo: getAuthRedirectUrl(),
       });
       if (error) {
         setErrorMessage(error.message);
@@ -378,6 +422,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       . Open the link in your email to activate your account, then return here to
                       Log In.
                     </p>
+                    <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
+                      Already clicked the confirmation link? Come back to this tab and click{' '}
+                      <strong>Back to Log In</strong> below.
+                    </p>
                   </div>
 
                   {errorMessage && (
@@ -484,17 +532,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <form onSubmit={handleLogin} className="space-y-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                          Email Address
+                          Email or Username
                         </label>
                         <div className="relative">
                           <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                           <input
-                            type="email"
+                            type="text"
                             required
-                            autoComplete="email"
+                            autoComplete="username"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="owner@yourstore.com"
+                            placeholder="owner@yourstore.com or Demo"
                             className="w-full min-h-[46px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-brand-500"
                           />
                         </div>
@@ -547,6 +595,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         <span>{isSubmitting ? 'Signing In...' : 'Log In to Store'}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </button>
+
+                      <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <div className="font-bold text-emerald-900 dark:text-emerald-200">
+                            Review Demo Store Account
+                          </div>
+                          <div className="text-[11px] text-emerald-800/90 dark:text-emerald-300/90 font-mono">
+                            Name: Demo &nbsp;•&nbsp; Pass: Demo1
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            resetFeedback();
+                            setEmail('Demo');
+                            setPassword('Demo1');
+                          }}
+                          className="min-h-[34px] px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-brand-700 dark:text-emerald-300 font-bold text-[11px] hover:bg-emerald-100/60 shrink-0"
+                        >
+                          Fill Demo
+                        </button>
+                      </div>
                     </form>
                   )}
 
