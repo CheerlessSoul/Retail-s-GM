@@ -154,7 +154,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
   const handleShareWholesalerPo = () => {
     if (lowStockProducts.length === 0) return;
     const lines = [
-      `*WHOLESALE REORDER LIST - RETAIL'S GM*`,
+      `*WHOLESALE REORDER LIST - STORE DESK*`,
       `Date: ${new Date().toLocaleDateString()}`,
       `--------------------------------`,
       ...lowStockProducts.map((p, idx) => {
@@ -163,7 +163,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       }),
       `--------------------------------`,
       `Total items to supply: ${lowStockProducts.length}`,
-      `Generated via Retail's GM Store Manager`,
+      `Generated via Store desk`,
     ];
     const text = encodeURIComponent(lines.join('\n'));
     window.open(`https://wa.me/?text=${text}`, '_blank');
@@ -188,7 +188,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `retails-gm-stock-audit-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `store-desk-stock-audit-${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } else {
@@ -211,7 +211,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `retails-gm-inventory-report-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `store-desk-inventory-report-${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -224,9 +224,6 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
         <h1 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
           {strings.inventory.title}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          {strings.inventory.subtitle}
-        </p>
       </div>
 
       {/* KPI Metric Cards */}
@@ -249,8 +246,8 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
           onClick={() => setActiveTab('low_stock')}
           className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all ${
             activeTab === 'low_stock'
-              ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500 ring-2 ring-amber-500/20'
-              : 'app-card hover:border-amber-300'
+              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
+              : 'app-card hover:border-brand-300'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
@@ -297,7 +294,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
 
       {/* Low Stock Wholesaler WhatsApp Quick Reorder Strip */}
       {lowStockProducts.length > 0 && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-900/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="app-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
               <AlertTriangle className="w-5 h-5" aria-hidden="true" />
@@ -306,9 +303,6 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
               <h3 className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-100">
                 {lowStockProducts.length} item{lowStockProducts.length > 1 ? 's' : ''} below minimum shelf stock
               </h3>
-              <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
-                Send a ready-to-order list straight to your wholesale supplier on WhatsApp.
-              </p>
             </div>
           </div>
           <button

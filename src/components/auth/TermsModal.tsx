@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   X,
-  ShieldCheck,
   Database,
   Lock,
   Server,
@@ -11,6 +10,7 @@ import {
   Download,
 } from 'lucide-react';
 import { CURRENT_TERMS_VERSION } from '../../services/cloudSyncService';
+import { StoreDeskLogo } from '../common/StoreDeskLogo';
 
 interface TermsModalProps {
   isOpen: boolean;
@@ -42,8 +42,8 @@ export const TermsModal: React.FC<TermsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 p-1">
+              <StoreDeskLogo size={32} />
             </div>
             <div className="min-w-0">
               <h2
@@ -53,7 +53,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                 Terms, Conditions &amp; Data Storage Disclosure
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Retail&apos;s GM • Policy Version {CURRENT_TERMS_VERSION}
+                Store desk • Policy Version {CURRENT_TERMS_VERSION}
               </p>
             </div>
           </div>
@@ -143,7 +143,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                 and billing actions performed while signed into your account.
               </li>
               <li>
-                You agree to use Retail&apos;s GM lawfully and ensure imported spreadsheets, barcode
+                You agree to use Store desk lawfully and ensure imported spreadsheets, barcode
                 entries, and product batches belong to your authorized retail business.
               </li>
               <li>
@@ -162,7 +162,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
             <p className="text-xs text-amber-950/85 dark:text-amber-100/85">
               FEFO (First-Expire-First-Out) expiry alerts, near-expiry days remaining, clearance
               discount pricing, and automatic checkout blocking depend on accurate batch dates
-              entered by your team. Retail&apos;s GM is an operational assistant and does not replace
+              entered by your team. Store desk is an operational assistant and does not replace
               physical label inspection or legal compliance obligations for groceries, dairy, or
               medicines.
             </p>

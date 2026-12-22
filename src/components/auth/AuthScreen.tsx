@@ -8,8 +8,6 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
-  Database,
-  ShieldCheck,
   User,
   Moon,
   Sun,
@@ -22,6 +20,7 @@ import { detectCurrencyFromIp } from '../../services/geoCurrencyService';
 import { TermsModal } from './TermsModal';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { SupportedLanguage } from '../../types';
+import { StoreDeskLogo, StoreDeskWordmark } from '../common/StoreDeskLogo';
 
 interface AuthScreenProps {
   theme: 'light' | 'dark';
@@ -297,21 +296,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f4f6f8] dark:bg-[#0b1117] text-slate-900 dark:text-slate-100">
+    <div className="min-h-dvh flex flex-col text-slate-900 dark:text-slate-100">
       {/* Top Minimal Utility Bar */}
       <header className="w-full max-w-5xl mx-auto px-4 pt-4 pt-safe flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
-            <Store className="w-5 h-5" aria-hidden="true" />
+          <div className="w-10 h-10 rounded-xl bg-white/95 dark:bg-[#0e201b] border border-[#d5e3db] dark:border-[#1c3830] flex items-center justify-center shadow-xs p-1">
+            <StoreDeskLogo size={32} />
           </div>
-          <div>
-            <div className="font-display font-extrabold text-sm sm:text-base leading-none">
-              Retail&apos;s GM
-            </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Store Cloud Account
-            </div>
-          </div>
+          <StoreDeskWordmark size="md" />
         </div>
 
         <div className="flex items-center gap-2">
@@ -321,7 +313,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               aria-label="Select Language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="pl-7 pr-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131b24] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="pl-7 pr-2.5 py-1.5 text-xs font-semibold rounded-xl border border-[#d5e3db] dark:border-[#1c3830] bg-white/95 dark:bg-[#0e201b] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               {supportedLanguages.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -335,10 +327,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle Light/Dark Mode"
-            className="touch-target flex items-center justify-center rounded-xl bg-white dark:bg-[#131b24] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="touch-target flex items-center justify-center rounded-xl bg-white/95 dark:bg-[#0e201b] border border-[#d5e3db] dark:border-[#1c3830] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              <Sun className="w-4 h-4 text-brand-300" aria-hidden="true" />
             ) : (
               <Moon className="w-4 h-4" aria-hidden="true" />
             )}
@@ -349,33 +341,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       {/* Main Centered Auth Card */}
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
         <div className="w-full max-w-md space-y-4">
-          <div className="bg-white dark:bg-[#131b24] rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xl overflow-hidden">
-            {/* Brand Header Banner */}
-            <div className="bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-600 px-6 py-6 text-white">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold mb-2">
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Supabase Cloud Sync</span>
+          <div className="app-card shadow-xl overflow-hidden">
+            {/* Dark Textured Header Banner flowing into light card */}
+            <div className="textured-dark-chrome px-6 py-5 text-white flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-white/95 flex items-center justify-center shadow-sm shrink-0 p-1">
+                <StoreDeskLogo size={36} />
               </div>
-              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
-                {isPasswordRecovery
-                  ? 'Set a New Password'
-                  : pendingConfirmationEmail
-                  ? 'Confirm Your Email'
-                  : mode === 'login'
-                  ? 'Welcome Back to Your Store'
-                  : mode === 'signup'
-                  ? 'Create Your Store Account'
-                  : 'Reset Your Password'}
-              </h1>
-              <p className="text-xs text-emerald-100/90 mt-1">
-                {isPasswordRecovery
-                  ? 'Choose a strong password for your Retail’s GM account.'
-                  : pendingConfirmationEmail
-                  ? 'One quick step to activate cloud inventory & sales sync.'
-                  : mode === 'login'
-                  ? 'Sign in to access your synced inventory, expiries, and POS billing.'
-                  : 'Back up your catalog, batch expiry alerts, and sales reports securely.'}
-              </p>
+              <div className="min-w-0">
+                <h1 className="font-display text-lg sm:text-xl font-extrabold tracking-tight">
+                  {isPasswordRecovery
+                    ? 'New Password'
+                    : pendingConfirmationEmail
+                    ? 'Check Email'
+                    : mode === 'login'
+                    ? 'Sign In'
+                    : mode === 'signup'
+                    ? 'Create Account'
+                    : 'Reset Password'}
+                </h1>
+                <p className="text-xs text-emerald-100/80 mt-0.5 truncate">
+                  Store desk
+                </p>
+              </div>
             </div>
 
             <div className="p-5 sm:p-6 space-y-5">
@@ -741,29 +728,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         </div>
                       </div>
 
-                      {/* Data Destination & Database Disclosure Notice */}
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-1">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-200">
-                          <Database className="w-3.5 h-3.5 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                          <span>Login &amp; Storage Transparency</span>
-                        </div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                          Your login credentials are verified by <strong>Supabase Auth</strong> (
-                          <span className="font-mono">xxtakzthofhryoaykhga.supabase.co</span>). Your
-                          products, batches, and sales records are saved privately to our{' '}
-                          <strong>Supabase PostgreSQL cloud database</strong> (with Row-Level
-                          Security) plus local offline cache in your browser.
-                        </p>
-                      </div>
-
                       {/* Required Terms & Conditions Checkbox */}
                       <div
                         className={`p-3 rounded-xl border transition-colors ${
                           acceptedTerms
-                            ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
+                            ? 'bg-brand-50/70 dark:bg-brand-950/30 border-brand-300 dark:border-brand-700'
                             : errorMessage && !acceptedTerms
                             ? 'bg-red-50/70 dark:bg-red-950/30 border-red-400 dark:border-red-800'
-                            : 'bg-white dark:bg-slate-900/40 border-slate-200 dark:border-slate-700'
+                            : 'bg-white dark:bg-slate-900/40 border-[#d5e3db] dark:border-[#1c3830]'
                         }`}
                       >
                         <label className="flex items-start gap-2.5 cursor-pointer select-none">
@@ -781,9 +753,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                                 e.preventDefault();
                                 setIsTermsOpen(true);
                               }}
-                              className="font-bold text-brand-700 dark:text-emerald-400 underline hover:opacity-80"
+                              className="font-bold text-brand-700 dark:text-brand-300 underline hover:opacity-80"
                             >
-                              Terms &amp; Conditions and Login/Storage Policy
+                              Terms &amp; Data Policy
                             </button>{' '}
                             <span className="text-red-500 font-bold">*</span>
                           </span>
@@ -846,13 +818,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           {/* Subtle Footer Terms Quick Link */}
           <div className="text-center text-[11px] text-slate-500 dark:text-slate-400 px-2">
-            Secured via Supabase Auth &amp; PostgreSQL Cloud Database.{' '}
             <button
               type="button"
               onClick={() => setIsTermsOpen(true)}
               className="font-semibold underline hover:text-slate-800 dark:hover:text-slate-200"
             >
-              Read Terms &amp; Data Policy
+              Terms &amp; Data Policy
             </button>
           </div>
         </div>

@@ -213,7 +213,7 @@ RULES:
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'HTTP-Referer': 'https://retails-gm.vercel.app',
-        'X-Title': "Retail's GM Copilot",
+        'X-Title': 'Store desk Copilot',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -335,7 +335,7 @@ export async function generateSmartAnalyticsInsights(
   currency: string,
   language: SupportedLanguage = 'en'
 ): Promise<Array<{ title: string; desc: string; type: 'profit' | 'expiry' | 'stock' | 'growth' }>> {
-  const snapshot = buildStoreSnapshot(products, batches, sales, { currency, shopName: "Retail's GM" } as any);
+  const snapshot = buildStoreSnapshot(products, batches, sales, { currency, shopName: 'Store desk' } as any);
   const apiKey = getStoredApiKey();
 
   const prompt = `Based on this store data:
@@ -358,7 +358,7 @@ Language: ${LANGUAGE_NAMES[language] || 'English'}. Return ONLY valid JSON.`;
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'HTTP-Referer': 'https://retails-gm.vercel.app',
-        'X-Title': 'Retails GM Advisor',
+        'X-Title': 'Store desk Advisor',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

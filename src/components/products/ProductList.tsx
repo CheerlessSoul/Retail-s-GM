@@ -345,16 +345,13 @@ export const ProductList: React.FC<ProductListProps> = ({
       {/* 3. Catalog Display */}
       {products.length === 0 ? (
         <div className="app-card p-6 sm:p-10 text-center max-w-xl mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 border border-emerald-200/80 dark:border-emerald-900/60">
+          <div className="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-4 border border-brand-200/80 dark:border-brand-800/60">
             <Package className="w-7 h-7" aria-hidden="true" />
           </div>
           <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
             {strings.products.emptyTitle}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto leading-relaxed">
-            {strings.products.emptyDesc}
-          </p>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 mt-6">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 mt-5">
             <button
               type="button"
               onClick={() => (onOpenAddProduct ? onOpenAddProduct() : setShowAddModal(true))}
@@ -367,7 +364,7 @@ export const ProductList: React.FC<ProductListProps> = ({
               <button
                 type="button"
                 onClick={onOpenImportSheet}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-[#d5e3db] dark:border-[#1c3830] hover:bg-slate-50 flex items-center justify-center gap-2"
               >
                 <FileSpreadsheet className="w-4 h-4 text-brand-600" aria-hidden="true" />
                 <span>{strings.products.importSheet}</span>
@@ -377,9 +374,9 @@ export const ProductList: React.FC<ProductListProps> = ({
               <button
                 type="button"
                 onClick={onLoadDemoData}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 flex items-center justify-center gap-2"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-brand-800 dark:text-brand-200 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 hover:bg-brand-100 flex items-center justify-center gap-2"
               >
-                <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                <Sparkles className="w-4 h-4 text-brand-600" aria-hidden="true" />
                 <span>Load Demo Store</span>
               </button>
             )}
@@ -389,18 +386,15 @@ export const ProductList: React.FC<ProductListProps> = ({
         <div className="app-card p-8 text-center">
           <Tag className="w-10 h-10 text-slate-400 mx-auto mb-2" aria-hidden="true" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-            No products match your search
+            No matching products
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-            Try another keyword or clear your category filter.
-          </p>
           <button
             type="button"
             onClick={() => {
               setSearchTerm('');
               setSelectedCategory('All');
             }}
-            className="mt-4 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900"
+            className="mt-4 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-brand-800 dark:bg-brand-600 text-white"
           >
             Show All Items
           </button>

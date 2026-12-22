@@ -47,9 +47,9 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: 'Quick 3-Step Store Setup',
       badge: 'Getting Started',
       badgeColor:
-        'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: Zap,
-      summary: "Get your shop running with Retail's GM in under 5 minutes.",
+      summary: "Get your shop running with Store desk in under 5 minutes.",
       steps: [
         {
           num: '1',
@@ -81,7 +81,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       category: 'products',
       title: '1. Product Catalog & Adding Items',
       badge: 'Inventory',
-      badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
+      badgeColor: 'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: Package,
       summary: 'Manage SKU names, brands, barcodes, cost prices, and selling prices.',
       steps: [
@@ -114,7 +114,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '2. Smart Expiry Protection (FEFO)',
       badge: 'Safety',
       badgeColor:
-        'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: Hourglass,
       summary: 'Prevent selling expired goods and recover money on near-expiry stock.',
       steps: [
@@ -151,7 +151,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '3. Stock Levels & Wholesaler Orders',
       badge: 'Inventory',
       badgeColor:
-        'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: Boxes,
       summary: 'Spot low stock quickly and send purchase lists directly to suppliers.',
       steps: [
@@ -182,7 +182,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '4. Fast Billing Counter & Receipts',
       badge: 'Checkout',
       badgeColor:
-        'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: ShoppingBag,
       summary: 'Serve customers rapidly on mobile or desktop counters with thermal receipts.',
       steps: [
@@ -215,7 +215,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '5. Bulk Sold Sheet Import',
       badge: 'Bulk Sales',
       badgeColor:
-        'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: FileSpreadsheet,
       summary: 'Record offline notebook or Excel sales lists in bulk at day-end.',
       steps: [
@@ -242,7 +242,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '6. Hardware & Camera Scanners',
       badge: 'Hardware',
       badgeColor:
-        'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: Barcode,
       summary: 'Plug-and-play USB/Bluetooth laser guns plus built-in mobile camera scanning.',
       steps: [
@@ -266,10 +266,10 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
     {
       id: 'ai',
       category: 'ai',
-      title: '7. Retail AI Copilot & Advisor',
+      title: '7. Store desk AI & Advisor',
       badge: 'Assistant',
       badgeColor:
-        'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
       icon: Sparkles,
       summary: 'Ask live questions about your store sales, stock, and expiries.',
       steps: [
@@ -323,7 +323,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
               <div className="flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <h1 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100">
-                  Retail's GM Store Guide
+                  Store desk Store Guide
                 </h1>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -461,7 +461,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
               </div>
 
               {section.tip && (
-                <div className="p-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+                <div className="p-3 bg-slate-50/80 dark:bg-slate-900/55 border border-slate-200 dark:border-slate-800 rounded-xl flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300">
                   <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <strong>Tip: </strong>

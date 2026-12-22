@@ -27,6 +27,7 @@ interface QuickSaleModalProps {
   products: Product[];
   batches: ProductBatch[];
   currency: string;
+  shopName?: string;
   autoAttemptExpiredProductId?: string | null;
   initialBarcode?: string | null;
   onClearInitialBarcode?: () => void;
@@ -45,6 +46,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
   products,
   batches,
   currency,
+  shopName,
   autoAttemptExpiredProductId,
   initialBarcode,
   onClearInitialBarcode,
@@ -230,7 +232,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
   const generateBillText = () => {
     if (!completedSale) return '';
     const lines = [
-      `*RETAIL'S GM STORE RECEIPT*`,
+      `*${(shopName || 'Store desk').toUpperCase()} RECEIPT*`,
       `Receipt No: #${completedSale.receiptNumber}`,
       `Date: ${new Date(completedSale.timestamp).toLocaleString()}`,
       completedSale.customerName ? `Customer: ${completedSale.customerName}` : '',
@@ -282,9 +284,6 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                 <h2 className="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                   {strings.pos.title}
                 </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">
-                  {strings.pos.subtitle}
-                </p>
               </div>
             </div>
 
@@ -392,9 +391,9 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
               >
                 <div className="text-center border-b border-dashed border-slate-400 pb-2">
                   <h4 className="font-extrabold text-slate-900 text-sm tracking-wider">
-                    RETAIL'S GM STORE
+                    {(shopName || 'Store desk').toUpperCase()}
                   </h4>
-                  <p className="text-slate-600 text-[10px]">Retail Cash Memo</p>
+                  <p className="text-slate-600 text-[10px]">Retail Receipt</p>
                   <p className="text-slate-700 text-[10px] mt-1 font-semibold">
                     Bill #{completedSale.receiptNumber}
                   </p>

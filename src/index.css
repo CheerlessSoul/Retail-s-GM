@@ -4,15 +4,15 @@
 
 @layer base {
   :root {
-    --color-bg-primary: #f4f6f8;
+    --color-bg-primary: #eef4f0;
     --color-bg-surface: #ffffff;
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #475569;
-    --color-border: #e2e8f0;
-    --brand-accent-light: #047857;
-    --brand-accent-dark: #34d399;
-    --color-scrollbar-track: #f1f5f9;
-    --color-scrollbar-thumb: #cbd5e1;
+    --color-text-primary: #09241d;
+    --color-text-secondary: #48635a;
+    --color-border: #d5e3db;
+    --brand-accent-light: #16854d;
+    --brand-accent-dark: #39c97b;
+    --color-scrollbar-track: #e6efe9;
+    --color-scrollbar-thumb: #b9cec2;
 
     color-scheme: light;
     accent-color: var(--brand-accent-light);
@@ -21,13 +21,13 @@
   }
 
   html.dark {
-    --color-bg-primary: #0b1117;
-    --color-bg-surface: #131b24;
-    --color-text-primary: #f1f5f9;
-    --color-text-secondary: #94a3b8;
-    --color-border: #23303e;
-    --color-scrollbar-track: #131b24;
-    --color-scrollbar-thumb: #334155;
+    --color-bg-primary: #071512;
+    --color-bg-surface: #0e201b;
+    --color-text-primary: #ebf7f0;
+    --color-text-secondary: #92b3a6;
+    --color-border: #1b3830;
+    --color-scrollbar-track: #0b1c17;
+    --color-scrollbar-thumb: #20443a;
 
     color-scheme: dark;
     accent-color: var(--brand-accent-dark);
@@ -35,11 +35,25 @@
 
   body {
     background-color: var(--color-bg-primary);
+    background-image:
+      radial-gradient(rgba(11, 66, 54, 0.055) 1px, transparent 1px),
+      linear-gradient(180deg, #d7e7de 0%, #eaf2ed 210px, #f5faf7 560px, #f9fcfa 100%);
+    background-size: 20px 20px, 100% 100%;
+    background-attachment: fixed;
     color: var(--color-text-primary);
     @apply antialiased font-sans transition-colors duration-150;
     min-block-size: 100dvh;
     overflow-wrap: break-word;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark body {
+    background-color: #071512;
+    background-image:
+      radial-gradient(rgba(57, 201, 123, 0.065) 1px, transparent 1px),
+      linear-gradient(180deg, #041310 0%, #071914 220px, #0b221c 620px, #0e2a23 100%);
+    background-size: 20px 20px, 100% 100%;
+    background-attachment: fixed;
   }
 
   h1, h2, h3 {
@@ -61,22 +75,31 @@
 }
 
 @layer components {
-  /* Crisp Real-App Card Surface */
+  /* Crisp Real-App Card Surface with subtle frosted backdrop */
   .app-card {
-    @apply bg-white dark:bg-[#131b24] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm transition-colors;
+    @apply bg-white/95 dark:bg-[#0e201b]/95 backdrop-blur-xs border border-[#d6e4dc] dark:border-[#1c3830] rounded-2xl shadow-xs transition-colors;
   }
 
   .app-card-interactive {
-    @apply app-card hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.99] transition-all duration-150;
+    @apply app-card hover:border-brand-300 dark:hover:border-brand-700 active:scale-[0.99] transition-all duration-150;
+  }
+
+  /* Subtle dark-to-light textured structural shell gradient */
+  .textured-dark-chrome {
+    background-color: #09352b;
+    background-image:
+      radial-gradient(rgba(122, 226, 169, 0.08) 1px, transparent 1px),
+      linear-gradient(180deg, #06251e 0%, #0b4236 48%, #105545 100%);
+    background-size: 16px 16px, 100% 100%;
   }
 
   /* Tactile Buttons - kept compatible with utility class names across files */
   .card-3d {
-    @apply bg-white dark:bg-[#131b24] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm transition-all duration-150;
+    @apply bg-white/95 dark:bg-[#0e201b]/95 border border-[#d6e4dc] dark:border-[#1c3830] rounded-2xl shadow-xs transition-all duration-150;
   }
 
   .card-3d-hover {
-    @apply card-3d hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md active:scale-[0.99];
+    @apply card-3d hover:border-brand-300 dark:hover:border-brand-700 hover:shadow-md active:scale-[0.99];
   }
 
   .btn-3d-brand {

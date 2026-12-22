@@ -55,8 +55,8 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
     if (messages.length === 0) {
       const welcomeText =
         language === 'hi'
-          ? `नमस्ते! मैं आपका **Retail AI Copilot** हूँ।\n\nआप मुझसे आज की बिक्री, मुनाफे, जल्द एक्सपायर होने वाले सामान या कम स्टॉक के बारे में पूछ सकते हैं।`
-          : `Hello! I am your **Retail AI Copilot** for **${settings.shopName || 'your store'}**.\n\nAsk me about today's sales, profit margins, near-expiry batches, or low stock.`;
+          ? `नमस्ते! मैं **${settings.shopName || 'Store desk'} AI** हूँ। बिक्री, मुनाफा, एक्सपायरी या स्टॉक पूछें।`
+          : `**${settings.shopName || 'Store desk'} AI** — Ask about sales, profit, expiry, or stock.`;
 
       setMessages([
         {
@@ -159,14 +159,14 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
           label: language === 'hi' ? 'एक्सपायरी देखें' : 'View Expiry Control',
           icon: Hourglass,
           color:
-            'text-orange-700 bg-orange-50 border-orange-200 dark:bg-orange-950/60 dark:border-orange-800 dark:text-orange-300',
+            'text-brand-800 bg-brand-50 border-brand-200 dark:bg-brand-950/60 dark:border-brand-800 dark:text-brand-300',
         };
       case 'inventory':
         return {
           label: language === 'hi' ? 'कम स्टॉक देखें' : 'View Low Stock',
           icon: Boxes,
           color:
-            'text-amber-700 bg-amber-50 border-amber-200 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-300',
+            'text-brand-800 bg-brand-50 border-brand-200 dark:bg-brand-950/60 dark:border-brand-800 dark:text-brand-300',
         };
       case 'analytics':
         return {
@@ -200,7 +200,7 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
           onClick={() => setIsOpen(true)}
           aria-label="Ask Retail AI Copilot"
           title="Ask Retail AI Copilot"
-          className="fixed bottom-[76px] right-4 lg:bottom-6 lg:right-6 z-40 w-12 h-12 sm:w-auto sm:h-11 sm:px-4 rounded-full bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 ring-2 ring-white dark:ring-[#131b24]"
+          className="fixed bottom-[76px] right-4 lg:bottom-6 lg:right-6 z-40 w-12 h-12 sm:w-auto sm:h-11 sm:px-4 rounded-full textured-dark-chrome hover:brightness-110 text-white shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 ring-2 ring-white/90 dark:ring-[#0b231d]"
         >
           <div className="relative">
             <Bot className="w-5 h-5" aria-hidden="true" />
@@ -214,17 +214,14 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
       {isOpen && (
         <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-dvh sm:h-[580px] sm:max-h-[84dvh] bg-white dark:bg-[#131b24] sm:border border-slate-200 dark:border-slate-800 sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden modal-backdrop">
           {/* Header */}
-          <div className="px-4 py-3 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between shrink-0 pt-safe">
+          <div className="px-4 py-3 textured-dark-chrome text-white flex items-center justify-between shrink-0 pt-safe">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
                 <Bot className="w-4.5 h-4.5 text-white" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-sm leading-none">Retail AI Copilot</h3>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    Live
-                  </span>
+                  <h3 className="font-bold text-sm leading-none">Store desk AI</h3>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5 truncate">
                   {settings.shopName || 'Store Assistant'}

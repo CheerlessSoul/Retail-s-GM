@@ -258,7 +258,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
     const worksheet = XLSX.utils.json_to_sheet(templateData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Sample Products');
-    XLSX.writeFile(workbook, 'retails_gm_products_sample_template.xlsx');
+    XLSX.writeFile(workbook, 'store_desk_products_sample_template.xlsx');
   };
 
   const handleSaveToStore = async () => {

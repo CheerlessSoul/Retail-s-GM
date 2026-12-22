@@ -119,7 +119,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `retails-gm-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `store-desk-backup-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -221,9 +221,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h2 className="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                 {strings.settings.title}
               </h2>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                {strings.settings.subtitle}
-              </p>
             </div>
           </div>
           <button
@@ -306,7 +303,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {/* Store User Guide Banner */}
             {onOpenGuide && (
-              <div className="p-4 bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 app-card rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
                     <BookOpen className="w-5 h-5" aria-hidden="true" />
@@ -315,9 +312,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                       {strings.settings.guideSectionTitle}
                     </h4>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                      {strings.settings.guideSectionSubtitle}
-                    </p>
                   </div>
                 </div>
                 <button
@@ -343,9 +337,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>{strings.settings.languageSection}</span>
                 </h3>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {strings.settings.selectLanguagePrompt}
-              </p>
+
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                 {supportedLanguages.map((lang) => {

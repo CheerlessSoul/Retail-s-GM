@@ -780,9 +780,9 @@ export const App: React.FC = () => {
 
   if (isAuthChecking) {
     return (
-      <div className="min-h-dvh bg-[#f4f6f8] dark:bg-[#0b1117] flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
+      <div className="min-h-dvh flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
         <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-bold tracking-wide">Connecting to Retail&apos;s GM Cloud...</p>
+        <p className="text-sm font-bold tracking-wide">Connecting to Store desk...</p>
       </div>
     );
   }
@@ -809,15 +809,15 @@ export const App: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-dvh bg-[#f4f6f8] dark:bg-[#0b1117] flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
+      <div className="min-h-dvh flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
         <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-bold tracking-wide">Loading Retail&apos;s GM...</p>
+        <p className="text-sm font-bold tracking-wide">Loading Store desk...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f4f6f8] dark:bg-[#0b1117] text-slate-900 dark:text-slate-100">
+    <div className="min-h-dvh flex flex-col text-slate-900 dark:text-slate-100">
       {/* Unified App Shell Navigation (Desktop Sidebar + Mobile Header & Bottom Dock) */}
       <Navbar
         activeTab={activeTab}
@@ -935,6 +935,7 @@ export const App: React.FC = () => {
           products={products}
           batches={batches}
           currency={settings.currency}
+          shopName={settings.shopName}
           onProcessSale={handleProcessSale}
           autoAttemptExpiredProductId={autoAttemptExpiredProductId}
           initialBarcode={pendingScanBarcode}

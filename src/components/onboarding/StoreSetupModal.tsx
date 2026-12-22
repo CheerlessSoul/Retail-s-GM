@@ -14,6 +14,7 @@ import { loadSampleDemoData } from '../../db/seedData';
 import { detectCurrencyFromIp, getCachedGeoCurrency } from '../../services/geoCurrencyService';
 import { cloudSyncService } from '../../services/cloudSyncService';
 import { db } from '../../db';
+import { StoreDeskLogo } from '../common/StoreDeskLogo';
 
 interface StoreSetupModalProps {
   isOpen: boolean;
@@ -115,19 +116,16 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/75 backdrop-blur-xs modal-backdrop">
       <div className="bg-white dark:bg-[#131b24] w-full max-w-xl rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
         {/* Header */}
-        <div className="bg-gradient-to-br from-brand-700 to-brand-950 p-4 sm:p-5 text-white shrink-0">
+        <div className="textured-dark-chrome p-4 sm:p-5 text-white shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
-                R
+              <div className="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center shrink-0 p-1 shadow-xs">
+                <StoreDeskLogo size={32} />
               </div>
               <div className="min-w-0">
                 <h1 className="font-display text-base sm:text-lg font-extrabold tracking-tight truncate">
-                  Welcome to Retail's GM
+                  Welcome to Store desk
                 </h1>
-                <p className="text-xs text-emerald-100/85 truncate">
-                  Store Inventory, Expiry Control &amp; Fast Billing
-                </p>
               </div>
             </div>
 
@@ -150,9 +148,6 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                 <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100">
                   Set Up Your Store
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Your shop name appears on receipts and daily sales reports.
-                </p>
               </div>
 
               {error && (

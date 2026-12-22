@@ -180,7 +180,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `retails-gm-expiry-report-${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `store-desk-expiry-report-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -201,7 +201,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           onClick={() => setFilterMode('expired')}
           className={`p-3.5 rounded-2xl border text-left transition-all ${
             filterMode === 'expired'
-              ? 'bg-red-50/90 dark:bg-red-950/40 border-red-500 ring-2 ring-red-500/20'
+              ? 'app-card border-red-500 ring-2 ring-red-500/20'
               : 'app-card hover:border-red-300'
           }`}
         >
@@ -226,8 +226,8 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           onClick={() => setFilterMode('urgent')}
           className={`p-3.5 rounded-2xl border text-left transition-all ${
             filterMode === 'urgent'
-              ? 'bg-orange-50/90 dark:bg-orange-950/40 border-orange-500 ring-2 ring-orange-500/20'
-              : 'app-card hover:border-orange-300'
+              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
+              : 'app-card hover:border-brand-300'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
@@ -251,8 +251,8 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           onClick={() => setFilterMode('warning')}
           className={`p-3.5 rounded-2xl border text-left transition-all ${
             filterMode === 'warning'
-              ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500 ring-2 ring-amber-500/20'
-              : 'app-card hover:border-amber-300'
+              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
+              : 'app-card hover:border-brand-300'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
@@ -274,7 +274,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           onClick={() => setFilterMode('safe')}
           className={`p-3.5 rounded-2xl border text-left transition-all ${
             filterMode === 'safe'
-              ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-brand-600 ring-2 ring-brand-600/20'
+              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
               : 'app-card hover:border-brand-300'
           }`}
         >
@@ -338,10 +338,10 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
         >
           {[
             { id: 'expired', label: `${strings.expiry.filterExpired} (${expiredBatches.length})`, activeClass: 'bg-red-600 text-white' },
-            { id: 'urgent', label: `${strings.expiry.filterUrgent} (${urgentBatches.length})`, activeClass: 'bg-orange-600 text-white' },
-            { id: 'warning', label: `${strings.expiry.filterWarning} (${warningBatches.length})`, activeClass: 'bg-amber-600 text-white' },
+            { id: 'urgent', label: `${strings.expiry.filterUrgent} (${urgentBatches.length})`, activeClass: 'bg-brand-800 text-white' },
+            { id: 'warning', label: `${strings.expiry.filterWarning} (${warningBatches.length})`, activeClass: 'bg-brand-700 text-white' },
             { id: 'safe', label: `${strings.expiry.filterSafe} (${safeBatches.length})`, activeClass: 'bg-brand-600 text-white' },
-            { id: 'all', label: `${strings.expiry.filterAll} (${activeBatches.length})`, activeClass: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' },
+            { id: 'all', label: `${strings.expiry.filterAll} (${activeBatches.length})`, activeClass: 'bg-brand-950 dark:bg-brand-600 text-white' },
           ].map((tab) => {
             const active = filterMode === tab.id;
             return (

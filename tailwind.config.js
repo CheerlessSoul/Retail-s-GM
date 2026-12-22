@@ -14,27 +14,27 @@ export default {
     },
     extend: {
       colors: {
-        // Cohesive Merchant Forest-Emerald + Crisp Neutral Ink Palette
+        // Store desk Deep Forest-Teal + Desk Emerald Brand Scale
         brand: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#047857', // Primary Forest Green (4.5:1+ contrast with white text)
-          700: '#065f46',
-          800: '#064e3b',
-          900: '#043d2e',
-          950: '#022c22',
+          50: '#effcf4',
+          100: '#ddf9e8',
+          200: '#b4f1ce',
+          300: '#7ae2a9',
+          400: '#39c97b',
+          500: '#22a861', // Fresh Desk Emerald
+          600: '#16854d', // High-contrast Primary Action Emerald
+          700: '#0f5e42',
+          800: '#0b4236', // Deep Store Teal
+          900: '#072e26',
+          950: '#041f19',
         },
         surface: {
           light: '#ffffff',
-          canvas: '#f4f6f8',
-          subtle: '#f8fafc',
-          dark: '#131b24',
-          darkCanvas: '#0b1117',
-          darkElevated: '#1a2430',
+          canvas: '#eef4f0',
+          subtle: '#f5faf7',
+          dark: '#0e201b',
+          darkCanvas: '#071512',
+          darkElevated: '#132a24',
         },
       },
       spacing: {
@@ -42,7 +42,7 @@ export default {
         '4.5': '1.125rem',
       },
       boxShadow: {
-        xs: '0 1px 2px 0 rgb(15 23 42 / 0.04)',
+        xs: '0 1px 2px 0 rgb(7 46 38 / 0.05)',
       },
       backdropBlur: {
         xs: '2px',

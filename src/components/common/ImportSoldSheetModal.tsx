@@ -253,7 +253,7 @@ export const ImportSoldSheetModal: React.FC<ImportSoldSheetModalProps> = ({
     const ws = XLSX.utils.json_to_sheet(sampleRows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Daily Sales Record');
-    XLSX.writeFile(wb, `retails-gm-sold-products-template-${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(wb, `store-desk-sold-products-template-${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
   const handleRemoveRow = (id: string) => {
