@@ -25,7 +25,7 @@ import {
 import type { ActiveTab } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { CloudSyncState } from '../../services/cloudSyncService';
-import { StoreDeskLogo, StoreDeskWordmark } from '../common/StoreDeskLogo';
+import { StoreDeskLogo, StoreDeskIcon } from '../common/StoreDeskLogo';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -135,22 +135,23 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* DESKTOP FIXED LEFT NAVIGATION RAIL (lg and above)                    */}
       {/* Zero horizontal wrapping regardless of language script length        */}
       {/* ==================================================================== */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col textured-dark-chrome text-white border-r border-brand-900/70">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col bg-white dark:bg-[#0F172A] border-r border-[#E2E8F0] dark:border-slate-800">
         {/* Store Brand Identity */}
-        <div className="p-4 border-b border-white/10">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800">
           <button
             type="button"
             onClick={() => onTabChange('products')}
-            className="w-full flex items-center gap-3 text-left p-1.5 rounded-xl hover:bg-white/10 transition-colors"
+            className="w-full flex items-center gap-2.5 text-left p-1 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
           >
-            <div className="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center shadow-sm shrink-0 p-1">
-              <StoreDeskLogo size={32} />
+            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-sm shrink-0">
+              <StoreDeskIcon className="w-5.5 h-5.5" colorClass="text-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <StoreDeskWordmark tone="dark-bg" size="md" className="truncate" />
+              <div className="font-sans font-extrabold text-sm tracking-tight leading-none truncate">
+                <span className="text-[#0F172A] dark:text-white">Store</span>
+                <span className="text-[#2563EB] dark:text-[#60A5FA]">Desk</span>
               </div>
-              <p className="text-xs text-emerald-100/75 truncate mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">
                 {shopName || strings.nav.myStore}
               </p>
             </div>
@@ -160,14 +161,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenPos}
-            className="mt-3.5 w-full py-2.5 px-3.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-white font-bold text-sm flex items-center justify-between shadow-sm transition-all active:scale-[0.98]"
-            title="Open Billing Counter (Space or F2)"
+            className="mt-3.5 w-full py-2.5 px-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm flex items-center justify-between shadow-sm transition-all active:scale-[0.98]"
+            title="New Bill (Space or F2)"
           >
             <span className="flex items-center gap-2 min-w-0">
               <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{strings.nav.billingBtn}</span>
             </span>
-            <kbd className="text-[10px] font-mono bg-black/20 px-1.5 py-0.5 rounded shrink-0">
+            <kbd className="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded shrink-0">
               Space
             </kbd>
           </button>
@@ -176,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Workspace Navigation Links */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
           <div>
-            <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-emerald-100/50">
+            <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Workspace
             </div>
             <nav aria-label="Primary Workspace" className="space-y-1">
@@ -191,14 +192,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     aria-current={isActive ? 'page' : undefined}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-left border ${
                       isActive
-                        ? 'bg-white/15 text-white border-white/20 shadow-xs'
-                        : 'border-transparent text-emerald-100/80 hover:bg-white/10 hover:text-white'
+                        ? 'bg-[#EFF6FF] dark:bg-brand-950/60 text-[#2563EB] dark:text-[#60A5FA] border-blue-200/80 dark:border-blue-800/70 shadow-xs'
+                        : 'border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={`w-4.5 h-4.5 shrink-0 ${
-                          isActive ? 'text-brand-300' : 'text-emerald-200/60'
+                          isActive ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-slate-400'
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -207,8 +208,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold num-tabular shrink-0 ${
                           item.badgeTone === 'danger'
-                            ? 'bg-red-500 text-white'
-                            : 'bg-brand-500 text-white'
+                            ? 'bg-red-600 text-white'
+                            : 'bg-amber-500 text-white'
                         }`}
                       >
                         {item.badge}
@@ -222,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Store Utilities & Sheets */}
           <div>
-            <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-emerald-100/50">
+            <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Tools
             </div>
             <div className="space-y-1">
@@ -230,12 +231,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenScannerHub}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-100/85 hover:bg-white/10 hover:text-white transition-colors"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <Barcode className="w-4 h-4 text-brand-300 shrink-0" aria-hidden="true" />
+                    <Barcode className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                     <span className="truncate">Scanner &amp; Sync</span>
                   </span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Ready" />
                 </button>
               )}
 
@@ -243,9 +245,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenImportSoldSheet}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-100/85 hover:bg-white/10 hover:text-white transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-brand-300 shrink-0" aria-hidden="true" />
+                  <FileSpreadsheet className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                   <span className="truncate">Drop Sold Sheet</span>
                 </button>
               )}
@@ -254,9 +256,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenImportSheet}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-100/85 hover:bg-white/10 hover:text-white transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                 >
-                  <Upload className="w-4 h-4 text-emerald-200/70 shrink-0" aria-hidden="true" />
+                  <Upload className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
                   <span className="truncate">{strings.products.importSheet}</span>
                 </button>
               )}
@@ -268,12 +270,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-current={activeTab === 'guide' ? 'page' : undefined}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                     activeTab === 'guide'
-                      ? 'bg-white/15 text-white'
-                      : 'text-emerald-100/85 hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#EFF6FF] dark:bg-brand-950/60 text-[#2563EB] dark:text-[#60A5FA]'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60'
                   }`}
                 >
-                  <BookOpen className="w-4 h-4 text-brand-300 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{strings.settings.openGuideBtn || 'How to Use'}</span>
+                  <BookOpen className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
+                  <span className="truncate">{strings.settings.openGuideBtn || 'User Guide'}</span>
                 </button>
               )}
 
@@ -281,9 +283,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onLoadDemoData}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition-colors mt-2"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-brand-950/40 hover:bg-blue-100/70 dark:hover:bg-brand-900/40 border border-blue-200/70 dark:border-blue-800/60 transition-colors mt-2"
                 >
-                  <Sparkles className="w-4 h-4 text-brand-300 shrink-0" aria-hidden="true" />
+                  <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">Load Demo Store</span>
                 </button>
               )}
@@ -292,14 +294,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Sidebar Footer Controls */}
-        <div className="p-3 border-t border-white/10 space-y-2">
+        <div className="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenSettings}
-              className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 transition-colors"
+              className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition-colors"
             >
-              <Settings className="w-4 h-4 text-emerald-200/80 shrink-0" aria-hidden="true" />
+              <Settings className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
               <span className="truncate">{strings.nav.settingsBtn}</span>
             </button>
 
@@ -308,10 +310,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={onToggleTheme}
               aria-label={strings.nav.toggleTheme}
               title={strings.nav.toggleTheme}
-              className="p-2 rounded-xl text-emerald-100 bg-white/10 hover:bg-white/15 transition-colors shrink-0"
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition-colors shrink-0"
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-brand-300" aria-hidden="true" />
+                <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
               ) : (
                 <Moon className="w-4 h-4" aria-hidden="true" />
               )}
@@ -322,20 +324,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] text-emerald-100/70 hover:bg-white/10 transition-colors"
+            className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Language</span>
             </span>
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
               {currentLangInfo.flag} {currentLangInfo.nativeName}
             </span>
           </button>
 
           {userEmail && onSignOut && (
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 px-1">
-              <span className="text-[11px] text-emerald-100/70 truncate">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 px-1">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {userEmail}
               </span>
               <button
@@ -343,7 +345,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={onSignOut}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="p-1.5 rounded-lg text-emerald-100/70 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -356,17 +358,17 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* DESKTOP TOP STATUS STRIP (lg and above)                              */}
       {/* Minimal, uncluttered workspace header bar                            */}
       {/* ==================================================================== */}
-      <header className="hidden lg:flex sticky top-0 z-20 lg:pl-64 h-14 bg-white/80 dark:bg-[#0b1c17]/90 backdrop-blur-md border-b border-[#d5e3db] dark:border-[#1c3830] px-8 items-center justify-between">
+      <header className="hidden lg:flex sticky top-0 z-20 lg:pl-64 h-14 bg-white/85 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-[#E2E8F0] dark:border-slate-800 px-8 items-center justify-between">
         <div className="flex items-center gap-3 min-w-0">
-          <h2 className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
+          <h2 className="font-sans font-bold text-sm text-[#0F172A] dark:text-slate-100 truncate">
             {getActiveTabTitle()}
           </h2>
           {cloudSyncState && (
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                 cloudSyncState === 'offline'
-                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300'
-                  : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300'
+                  : 'bg-[#EFF6FF] dark:bg-brand-950/40 border-blue-200/80 dark:border-blue-800/70 text-[#2563EB] dark:text-[#60A5FA]'
               }`}
             >
               {cloudSyncState === 'syncing' ? (
@@ -378,10 +380,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
               <span>
                 {cloudSyncState === 'syncing'
-                  ? 'Syncing...'
+                  ? 'Syncing'
                   : cloudSyncState === 'offline'
-                  ? 'Saved Locally'
-                  : 'Cloud Synced'}
+                  ? 'Offline Cache'
+                  : 'Synced'}
               </span>
             </span>
           )}
@@ -414,9 +416,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* ==================================================================== */}
       {/* MOBILE & TABLET COMPACT TOP APP BAR (< lg)                           */}
-      {/* Clean 3-element header: Store Name + Scanner + Menu Drawer           */}
       {/* ==================================================================== */}
-      <header className="lg:hidden sticky top-0 z-30 textured-dark-chrome text-white border-b border-brand-900/70 pt-safe">
+      <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-[#E2E8F0] dark:border-slate-800 pt-safe">
         <div className="flex items-center justify-between h-14 px-3.5 gap-2">
           {/* Store Title & Current Section */}
           <button
@@ -424,29 +425,33 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => onTabChange('products')}
             className="flex items-center gap-2.5 min-w-0 text-left"
           >
-            <div className="w-9 h-9 rounded-xl bg-white/95 flex items-center justify-center shadow-xs shrink-0 p-1">
-              <StoreDeskLogo size={28} />
+            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-xs shrink-0">
+              <StoreDeskIcon className="w-5.5 h-5.5" colorClass="text-white" />
             </div>
             <div className="min-w-0">
-              <div className="font-display font-bold text-sm text-white truncate leading-tight">
-                {shopName || strings.nav.brand}
+              <div className="font-sans font-extrabold text-sm text-[#0F172A] dark:text-slate-100 truncate leading-tight">
+                {shopName || (
+                  <>
+                    Store<span className="text-[#2563EB] dark:text-[#60A5FA]">Desk</span>
+                  </>
+                )}
               </div>
-              <div className="text-[11px] font-medium text-brand-300 truncate leading-tight mt-0.5">
+              <div className="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] truncate leading-tight mt-0.5">
                 {getActiveTabTitle()}
               </div>
             </div>
           </button>
 
-          {/* Compact Right Actions (Max 3 touch-friendly targets) */}
+          {/* Compact Right Actions */}
           <div className="flex items-center gap-1 shrink-0">
             {onOpenScannerHub && (
               <button
                 type="button"
                 onClick={onOpenScannerHub}
                 aria-label="Open Scanner & Sync Hub"
-                className="touch-target flex items-center justify-center rounded-xl text-emerald-100 hover:bg-white/10 relative transition-colors"
+                className="touch-target flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 relative transition-colors"
               >
-                <Barcode className="w-5 h-5 text-brand-300" aria-hidden="true" />
+                <Barcode className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
               </button>
             )}
 
@@ -454,10 +459,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onToggleTheme}
               aria-label={strings.nav.toggleTheme}
-              className="touch-target flex items-center justify-center rounded-xl text-emerald-100 hover:bg-white/10 transition-colors"
+              className="touch-target flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-brand-300" aria-hidden="true" />
+                <Sun className="w-5 h-5 text-amber-400" aria-hidden="true" />
               ) : (
                 <Moon className="w-5 h-5" aria-hidden="true" />
               )}
@@ -467,7 +472,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
               aria-label="Open Store Menu & Tools"
-              className="touch-target flex items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/20 transition-colors"
+              className="touch-target flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -481,33 +486,21 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* ==================================================================== */}
       {isMobileDrawerOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs modal-backdrop"
+          className="lg:hidden fixed inset-0 z-50 flex justify-end bg-slate-900/60 backdrop-blur-xs modal-backdrop"
           onClick={() => setIsMobileDrawerOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs h-full bg-white/95 dark:bg-[#0e201b] border-l border-[#d5e3db] dark:border-[#1c3830] shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-xs h-full bg-white dark:bg-[#0F172A] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Drawer Header */}
-            <div className="px-4 py-4 textured-dark-chrome text-white border-b border-brand-900/70 flex items-center justify-between pt-safe">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-white/95 flex items-center justify-center shrink-0 p-1">
-                  <StoreDeskLogo size={28} />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-display font-bold text-sm text-white truncate">
-                    {shopName || strings.nav.brand}
-                  </div>
-                  <div className="text-[11px] text-emerald-100/75">
-                    Store desk Menu
-                  </div>
-                </div>
-              </div>
+            <div className="px-4 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between pt-safe">
+              <StoreDeskLogo size="md" showWordmark showTagline={false} />
               <button
                 type="button"
                 onClick={() => setIsMobileDrawerOpen(false)}
                 aria-label="Close Menu"
-                className="touch-target flex items-center justify-center rounded-xl text-emerald-100 hover:bg-white/10"
+                className="touch-target flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -518,7 +511,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Quick Actions */}
               <div className="space-y-1.5">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
-                  Quick Tools
+                  Tools
                 </div>
 
                 {onOpenImportSoldSheet && (
@@ -528,10 +521,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsMobileDrawerOpen(false);
                       onOpenImportSoldSheet();
                     }}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-[#d5e3db] dark:border-[#1c3830] text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
                   >
                     <span className="flex items-center gap-2.5">
-                      <FileSpreadsheet className="w-4.5 h-4.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+                      <FileSpreadsheet className="w-4.5 h-4.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
                       <span>Drop Sold Sheet (Excel)</span>
                     </span>
                     <ChevronRight className="w-4 h-4 opacity-60" aria-hidden="true" />
@@ -545,10 +538,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsMobileDrawerOpen(false);
                       onOpenImportSheet();
                     }}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-[#d5e3db] dark:border-[#1c3830] text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Upload className="w-4.5 h-4.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+                      <Upload className="w-4.5 h-4.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
                       <span>{strings.products.importSheet}</span>
                     </span>
                     <ChevronRight className="w-4 h-4 opacity-60" aria-hidden="true" />
@@ -562,13 +555,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsMobileDrawerOpen(false);
                       onOpenScannerHub();
                     }}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-[#d5e3db] dark:border-[#1c3830] text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Barcode className="w-4.5 h-4.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
-                      <span>Hardware Scanner &amp; Sync</span>
+                      <Barcode className="w-4.5 h-4.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                      <span>Scanner &amp; Sync</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 opacity-60" aria-hidden="true" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   </button>
                 )}
 
@@ -579,11 +572,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsMobileDrawerOpen(false);
                       onOpenGuide();
                     }}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-[#d5e3db] dark:border-[#1c3830] text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
                   >
                     <span className="flex items-center gap-2.5">
-                      <BookOpen className="w-4.5 h-4.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
-                      <span>{strings.settings.openGuideBtn || 'How to Use'}</span>
+                      <BookOpen className="w-4.5 h-4.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                      <span>{strings.settings.openGuideBtn || 'User Guide'}</span>
                     </span>
                     <ChevronRight className="w-4 h-4 opacity-60" aria-hidden="true" />
                   </button>
@@ -596,7 +589,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsMobileDrawerOpen(false);
                       onLoadDemoData();
                     }}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-between text-sm font-bold shadow-xs"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#2563EB] text-white flex items-center justify-between text-sm font-bold shadow-xs"
                   >
                     <span className="flex items-center gap-2.5">
                       <Sparkles className="w-4.5 h-4.5" aria-hidden="true" />
@@ -623,7 +616,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => setLanguage(lang.code)}
                         className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 text-xs font-semibold transition-all ${
                           active
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 border-brand-600 text-brand-800 dark:text-emerald-200 ring-1 ring-brand-600'
+                            ? 'bg-[#EFF6FF] dark:bg-brand-950/60 border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA] ring-1 ring-[#2563EB]'
                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                         }`}
                       >
@@ -642,11 +635,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="truncate">{userEmail}</span>
                   {cloudSyncState && (
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                    <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0">
                       {cloudSyncState === 'offline'
-                        ? 'Local Cache'
+                        ? 'Offline'
                         : cloudSyncState === 'syncing'
-                        ? 'Syncing...'
+                        ? 'Syncing'
                         : 'Synced'}
                     </span>
                   )}
@@ -660,7 +653,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setIsMobileDrawerOpen(false);
                     onOpenSettings();
                   }}
-                  className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm flex items-center justify-center gap-2"
+                  className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0F172A] dark:bg-slate-100 text-white dark:text-[#0F172A] font-bold text-sm flex items-center justify-center gap-2"
                 >
                   <Settings className="w-4 h-4" aria-hidden="true" />
                   <span>{strings.nav.settingsBtn}</span>
@@ -691,7 +684,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* ==================================================================== */}
       <nav
         aria-label="Mobile Primary Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0c1d18]/95 backdrop-blur-md border-t border-[#d5e3db] dark:border-[#1c3830] pb-safe"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-t border-[#E2E8F0] dark:border-slate-800 pb-safe"
       >
         <div className="grid grid-cols-5 items-stretch max-w-lg mx-auto px-1">
           {/* 1. Products */}
@@ -704,12 +697,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center py-2 px-1 min-h-[54px] transition-colors ${
                   isActive
-                    ? 'text-brand-700 dark:text-brand-400 font-bold'
+                    ? 'text-[#2563EB] dark:text-[#60A5FA] font-bold'
                     : 'text-slate-500 dark:text-slate-400 font-medium'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-brand-600 dark:bg-brand-400" />
+                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
                 )}
                 <Package className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="text-[10px] mt-1 truncate max-w-full">
@@ -729,19 +722,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center py-2 px-1 min-h-[54px] transition-colors ${
                   isActive
-                    ? 'text-brand-700 dark:text-brand-400 font-bold'
+                    ? 'text-[#2563EB] dark:text-[#60A5FA] font-bold'
                     : 'text-slate-500 dark:text-slate-400 font-medium'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-brand-600 dark:bg-brand-400" />
+                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
                 )}
                 <div className="relative">
                   <Hourglass className="w-5 h-5 shrink-0" aria-hidden="true" />
                   {totalExpiryBadge > 0 && (
                     <span
                       className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold text-white flex items-center justify-center num-tabular ${
-                        expiredCount > 0 ? 'bg-red-600' : 'bg-brand-500'
+                        expiredCount > 0 ? 'bg-red-600' : 'bg-amber-500'
                       }`}
                     >
                       {totalExpiryBadge > 99 ? '99+' : totalExpiryBadge}
@@ -760,7 +753,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenPos}
-              className="w-full h-11 rounded-2xl bg-brand-600 hover:bg-brand-500 active:scale-95 text-white flex flex-col items-center justify-center shadow-sm transition-transform"
+              className="w-full h-11 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-95 text-white flex flex-col items-center justify-center shadow-sm transition-transform"
               aria-label="Open POS Billing Counter"
             >
               <ShoppingBag className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
@@ -780,12 +773,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center py-2 px-1 min-h-[54px] transition-colors ${
                   isActive
-                    ? 'text-brand-600 dark:text-emerald-400 font-bold'
+                    ? 'text-[#2563EB] dark:text-[#60A5FA] font-bold'
                     : 'text-slate-500 dark:text-slate-400 font-medium'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-brand-600 dark:bg-emerald-400" />
+                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
                 )}
                 <div className="relative">
                   <Boxes className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -812,12 +805,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center py-2 px-1 min-h-[54px] transition-colors ${
                   isActive
-                    ? 'text-brand-600 dark:text-emerald-400 font-bold'
+                    ? 'text-[#2563EB] dark:text-[#60A5FA] font-bold'
                     : 'text-slate-500 dark:text-slate-400 font-medium'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-brand-600 dark:bg-emerald-400" />
+                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
                 )}
                 <TrendingUp className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="text-[10px] mt-1 truncate max-w-full">

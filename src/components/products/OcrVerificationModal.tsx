@@ -94,12 +94,12 @@ export const OcrVerificationModal: React.FC<OcrVerificationModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-4xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[94dvh] flex flex-col"
+        className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-4xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[94dvh] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 bg-brand-600 text-white rounded-xl flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 bg-[#2563EB] text-white rounded-xl flex items-center justify-center shrink-0">
               <FileText className="w-4.5 h-4.5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -156,7 +156,7 @@ export const OcrVerificationModal: React.FC<OcrVerificationModalProps> = ({
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                     OCR Confidence
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-100 dark:bg-emerald-950 text-brand-700 dark:text-emerald-300">
+                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA]">
                     {Math.round(extractedData.confidence)}%
                   </span>
                 </div>
@@ -220,14 +220,14 @@ export const OcrVerificationModal: React.FC<OcrVerificationModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-emerald-50/50 dark:bg-emerald-950/20 rounded-2xl border border-emerald-200 dark:border-emerald-900">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[#EFF6FF]/60 dark:bg-[#2563EB]/10 rounded-2xl border border-blue-200 dark:border-blue-900/60">
                 <div>
-                  <label className="block text-xs font-bold text-brand-800 dark:text-emerald-300 mb-1">
+                  <label className="block text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] mb-1">
                     Expiry Date *
                   </label>
                   <div className="relative">
                     <Calendar
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-600"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]"
                       aria-hidden="true"
                     />
                     <input
@@ -235,7 +235,7 @@ export const OcrVerificationModal: React.FC<OcrVerificationModalProps> = ({
                       required
                       value={expiryDate}
                       onChange={(e) => setExpiryDate(e.target.value)}
-                      className="w-full min-h-[44px] pl-10 pr-3 py-2 text-base sm:text-sm rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800"
+                      className="w-full min-h-[44px] pl-10 pr-3 py-2 text-base sm:text-sm rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-800"
                     />
                   </div>
                 </div>

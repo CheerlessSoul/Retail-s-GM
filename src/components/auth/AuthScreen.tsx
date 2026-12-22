@@ -8,6 +8,7 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
+  ShieldCheck,
   User,
   Moon,
   Sun,
@@ -18,9 +19,9 @@ import { supabase } from '../../services/supabaseClient';
 import { CURRENT_TERMS_VERSION } from '../../services/cloudSyncService';
 import { detectCurrencyFromIp } from '../../services/geoCurrencyService';
 import { TermsModal } from './TermsModal';
+import { StoreDeskLogo } from '../common/StoreDeskLogo';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { SupportedLanguage } from '../../types';
-import { StoreDeskLogo, StoreDeskWordmark } from '../common/StoreDeskLogo';
 
 interface AuthScreenProps {
   theme: 'light' | 'dark';
@@ -299,12 +300,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     <div className="min-h-dvh flex flex-col text-slate-900 dark:text-slate-100">
       {/* Top Minimal Utility Bar */}
       <header className="w-full max-w-5xl mx-auto px-4 pt-4 pt-safe flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-white/95 dark:bg-[#0e201b] border border-[#d5e3db] dark:border-[#1c3830] flex items-center justify-center shadow-xs p-1">
-            <StoreDeskLogo size={32} />
-          </div>
-          <StoreDeskWordmark size="md" />
-        </div>
+        <StoreDeskLogo size="sm" showWordmark showTagline={false} />
 
         <div className="flex items-center gap-2">
           <div className="relative flex items-center">
@@ -313,7 +309,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               aria-label="Select Language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="pl-7 pr-2.5 py-1.5 text-xs font-semibold rounded-xl border border-[#d5e3db] dark:border-[#1c3830] bg-white/95 dark:bg-[#0e201b] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="pl-7 pr-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             >
               {supportedLanguages.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -327,10 +323,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle Light/Dark Mode"
-            className="touch-target flex items-center justify-center rounded-xl bg-white/95 dark:bg-[#0e201b] border border-[#d5e3db] dark:border-[#1c3830] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="touch-target flex items-center justify-center rounded-xl bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-brand-300" aria-hidden="true" />
+              <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
             ) : (
               <Moon className="w-4 h-4" aria-hidden="true" />
             )}
@@ -341,28 +337,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       {/* Main Centered Auth Card */}
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
         <div className="w-full max-w-md space-y-4">
-          <div className="app-card shadow-xl overflow-hidden">
-            {/* Dark Textured Header Banner flowing into light card */}
-            <div className="textured-dark-chrome px-6 py-5 text-white flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-white/95 flex items-center justify-center shadow-sm shrink-0 p-1">
-                <StoreDeskLogo size={36} />
+          <div className="bg-white dark:bg-[#111A2E] rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xl overflow-hidden">
+            {/* Brand Header Banner */}
+            <div className="bg-storedesk-gradient px-6 py-6 text-white">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold mb-2">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>StoreDesk Cloud</span>
               </div>
-              <div className="min-w-0">
-                <h1 className="font-display text-lg sm:text-xl font-extrabold tracking-tight">
-                  {isPasswordRecovery
-                    ? 'New Password'
-                    : pendingConfirmationEmail
-                    ? 'Check Email'
-                    : mode === 'login'
-                    ? 'Sign In'
-                    : mode === 'signup'
-                    ? 'Create Account'
-                    : 'Reset Password'}
-                </h1>
-                <p className="text-xs text-emerald-100/80 mt-0.5 truncate">
-                  Store desk
-                </p>
-              </div>
+              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
+                {isPasswordRecovery
+                  ? 'Set a New Password'
+                  : pendingConfirmationEmail
+                  ? 'Confirm Your Email'
+                  : mode === 'login'
+                  ? 'Sign In to StoreDesk'
+                  : mode === 'signup'
+                  ? 'Create StoreDesk Account'
+                  : 'Reset Password'}
+              </h1>
+              <p className="text-xs text-blue-100/85 mt-1">
+                Your entire store, one desk.
+              </p>
             </div>
 
             <div className="p-5 sm:p-6 space-y-5">
@@ -376,8 +371,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     </div>
                   )}
                   {infoMessage && (
-                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="p-3 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[#0F172A] dark:text-blue-200 text-xs flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{infoMessage}</span>
                     </div>
                   )}
@@ -393,14 +388,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full min-h-[48px] bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                    className="w-full min-h-[48px] bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                   >
                     <span>{isSubmitting ? 'Updating...' : 'Save New Password'}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -409,8 +404,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               ) : pendingConfirmationEmail ? (
                 /* Email Confirmation Screen */
                 <div className="space-y-4">
-                  <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2 text-center">
-                    <div className="w-11 h-11 rounded-full bg-brand-600 text-white flex items-center justify-center mx-auto">
+                  <div className="p-4 rounded-2xl bg-[#EFF6FF] dark:bg-[#2563EB]/15 border border-blue-200/80 dark:border-blue-800/60 space-y-2 text-center">
+                    <div className="w-11 h-11 rounded-full bg-[#2563EB] text-white flex items-center justify-center mx-auto">
                       <Mail className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <h2 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -421,12 +416,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <strong className="text-slate-900 dark:text-white break-all">
                         {pendingConfirmationEmail}
                       </strong>
-                      . Open the link in your email to activate your account, then return here to
-                      Log In.
-                    </p>
-                    <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
-                      Already clicked the confirmation link? Come back to this tab and click{' '}
-                      <strong>Back to Log In</strong> below.
+                      . Open it to activate your account, then return and tap <strong>Back to Log In</strong>.
                     </p>
                   </div>
 
@@ -437,8 +427,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     </div>
                   )}
                   {infoMessage && (
-                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="p-3 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-[#0F172A] dark:text-blue-200 flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{infoMessage}</span>
                     </div>
                   )}
@@ -457,7 +447,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => switchMode('login')}
-                      className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
+                      className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
                     >
                       <span>Back to Log In</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -480,7 +470,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         onClick={() => switchMode('login')}
                         className={`min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition-all ${
                           mode === 'login'
-                            ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-emerald-300 shadow-xs'
+                            ? 'bg-white dark:bg-slate-800 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                         }`}
                       >
@@ -493,7 +483,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         onClick={() => switchMode('signup')}
                         className={`min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition-all ${
                           mode === 'signup'
-                            ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-emerald-300 shadow-xs'
+                            ? 'bg-white dark:bg-slate-800 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                         }`}
                       >
@@ -523,8 +513,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   )}
 
                   {infoMessage && (
-                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="p-3 rounded-xl bg-[#EFF6FF] dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-[#0F172A] dark:text-blue-200 flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{infoMessage}</span>
                     </div>
                   )}
@@ -545,7 +535,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="owner@yourstore.com or Demo"
-                            className="w-full min-h-[46px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            className="w-full min-h-[46px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                           />
                         </div>
                       </div>
@@ -558,7 +548,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           <button
                             type="button"
                             onClick={() => switchMode('forgot')}
-                            className="text-[11px] font-semibold text-brand-700 dark:text-emerald-400 hover:underline"
+                            className="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
                           >
                             Forgot password?
                           </button>
@@ -572,7 +562,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Enter your password"
-                            className="w-full min-h-[46px] pl-10 pr-11 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            className="w-full min-h-[46px] pl-10 pr-11 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                           />
                           <button
                             type="button"
@@ -592,18 +582,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full min-h-[48px] px-4 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                        className="w-full min-h-[48px] px-4 py-3 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                       >
-                        <span>{isSubmitting ? 'Signing In...' : 'Log In to Store'}</span>
+                        <span>{isSubmitting ? 'Signing In...' : 'Log In to StoreDesk'}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </button>
 
-                      <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 flex items-center justify-between gap-2 text-xs">
+                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
-                          <div className="font-bold text-emerald-900 dark:text-emerald-200">
-                            Review Demo Store Account
+                          <div className="font-bold text-slate-800 dark:text-slate-200">
+                            Demo Account
                           </div>
-                          <div className="text-[11px] text-emerald-800/90 dark:text-emerald-300/90 font-mono">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                             Name: Demo &nbsp;•&nbsp; Pass: Demo1
                           </div>
                         </div>
@@ -614,7 +604,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             setEmail('Demo');
                             setPassword('Demo1');
                           }}
-                          className="min-h-[34px] px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-brand-700 dark:text-emerald-300 font-bold text-[11px] hover:bg-emerald-100/60 shrink-0"
+                          className="min-h-[34px] px-3 py-1 rounded-lg bg-[#EFF6FF] dark:bg-[#2563EB]/20 border border-blue-200 dark:border-blue-800 text-[#2563EB] dark:text-[#60A5FA] font-bold text-[11px] hover:bg-blue-100/70 shrink-0"
                         >
                           Fill Demo
                         </button>
@@ -732,10 +722,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div
                         className={`p-3 rounded-xl border transition-colors ${
                           acceptedTerms
-                            ? 'bg-brand-50/70 dark:bg-brand-950/30 border-brand-300 dark:border-brand-700'
+                            ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/15 border-blue-200 dark:border-blue-800'
                             : errorMessage && !acceptedTerms
                             ? 'bg-red-50/70 dark:bg-red-950/30 border-red-400 dark:border-red-800'
-                            : 'bg-white dark:bg-slate-900/40 border-[#d5e3db] dark:border-[#1c3830]'
+                            : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700'
                         }`}
                       >
                         <label className="flex items-start gap-2.5 cursor-pointer select-none">
@@ -743,7 +733,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             type="checkbox"
                             checked={acceptedTerms}
                             onChange={(e) => setAcceptedTerms(e.target.checked)}
-                            className="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 shrink-0 cursor-pointer"
+                            className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] shrink-0 cursor-pointer"
                           />
                           <span className="text-xs text-slate-700 dark:text-slate-200 leading-snug">
                             I agree to the{' '}
@@ -753,9 +743,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                                 e.preventDefault();
                                 setIsTermsOpen(true);
                               }}
-                              className="font-bold text-brand-700 dark:text-brand-300 underline hover:opacity-80"
+                              className="font-bold text-[#2563EB] dark:text-[#60A5FA] underline hover:opacity-80"
                             >
-                              Terms &amp; Data Policy
+                              Terms &amp; Conditions and Login/Storage Policy
                             </button>{' '}
                             <span className="text-red-500 font-bold">*</span>
                           </span>
@@ -765,9 +755,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full min-h-[48px] px-4 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                        className="w-full min-h-[48px] px-4 py-3 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                       >
-                        <span>{isSubmitting ? 'Creating Account...' : 'Create Store Account'}</span>
+                        <span>{isSubmitting ? 'Creating Account...' : 'Create StoreDesk Account'}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </form>
@@ -788,7 +778,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="owner@yourstore.com"
-                            className="w-full min-h-[46px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            className="w-full min-h-[46px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                           />
                         </div>
                       </div>
@@ -796,7 +786,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full min-h-[48px] px-4 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                        className="w-full min-h-[48px] px-4 py-3 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                       >
                         <span>{isSubmitting ? 'Sending Link...' : 'Send Password Reset Link'}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -818,12 +808,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           {/* Subtle Footer Terms Quick Link */}
           <div className="text-center text-[11px] text-slate-500 dark:text-slate-400 px-2">
+            Secured via Supabase Auth &amp; PostgreSQL Cloud Database.{' '}
             <button
               type="button"
               onClick={() => setIsTermsOpen(true)}
               className="font-semibold underline hover:text-slate-800 dark:hover:text-slate-200"
             >
-              Terms &amp; Data Policy
+              Read Terms &amp; Data Policy
             </button>
           </div>
         </div>

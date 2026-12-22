@@ -47,9 +47,9 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: 'Quick 3-Step Store Setup',
       badge: 'Getting Started',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: Zap,
-      summary: "Get your shop running with Store desk in under 5 minutes.",
+      summary: 'Get your shop running with StoreDesk in under 5 minutes.',
       steps: [
         {
           num: '1',
@@ -81,7 +81,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       category: 'products',
       title: '1. Product Catalog & Adding Items',
       badge: 'Inventory',
-      badgeColor: 'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+      badgeColor: 'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: Package,
       summary: 'Manage SKU names, brands, barcodes, cost prices, and selling prices.',
       steps: [
@@ -114,7 +114,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '2. Smart Expiry Protection (FEFO)',
       badge: 'Safety',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: Hourglass,
       summary: 'Prevent selling expired goods and recover money on near-expiry stock.',
       steps: [
@@ -151,7 +151,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '3. Stock Levels & Wholesaler Orders',
       badge: 'Inventory',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: Boxes,
       summary: 'Spot low stock quickly and send purchase lists directly to suppliers.',
       steps: [
@@ -182,7 +182,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '4. Fast Billing Counter & Receipts',
       badge: 'Checkout',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: ShoppingBag,
       summary: 'Serve customers rapidly on mobile or desktop counters with thermal receipts.',
       steps: [
@@ -215,7 +215,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '5. Bulk Sold Sheet Import',
       badge: 'Bulk Sales',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300',
       icon: FileSpreadsheet,
       summary: 'Record offline notebook or Excel sales lists in bulk at day-end.',
       steps: [
@@ -242,7 +242,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       title: '6. Hardware & Camera Scanners',
       badge: 'Hardware',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: Barcode,
       summary: 'Plug-and-play USB/Bluetooth laser guns plus built-in mobile camera scanning.',
       steps: [
@@ -261,23 +261,23 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
             'Link an external Google Sheets CSV link inside the Sales Sync tab in the Scanner Hub.',
         },
       ],
-      tip: 'Look for the pulsing green dot next to the Scanner icon in the top bar to confirm background listening is active.',
+      tip: 'Look for the pulsing blue dot next to the Scanner icon in the top bar to confirm background listening is active.',
     },
     {
       id: 'ai',
       category: 'ai',
-      title: '7. Store desk AI & Advisor',
+      title: '7. StoreDesk AI Assistant & Insights',
       badge: 'Assistant',
       badgeColor:
-        'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300',
+        'bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]',
       icon: Sparkles,
       summary: 'Ask live questions about your store sales, stock, and expiries.',
       steps: [
         {
           num: '1',
-          heading: 'Floating Copilot Icon',
+          heading: 'Floating Assistant Button',
           detail:
-            'Tap the small dark/green assistant button at the bottom-right corner to chat in your language.',
+            'Tap "Ask AI" at the bottom-right corner to chat in your language.',
         },
         {
           num: '2',
@@ -321,14 +321,11 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <BookOpen className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                 <h1 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100">
-                  Store desk Store Guide
+                  StoreDesk Guide
                 </h1>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Step-by-step instructions for every store tool and workflow.
-              </p>
             </div>
           </div>
 
@@ -336,7 +333,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
             <button
               type="button"
               onClick={onOpenPos}
-              className="min-h-[40px] px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
             >
               <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Open Billing</span>
@@ -346,7 +343,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
               onClick={onOpenScannerHub}
               className="min-h-[40px] px-3.5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
             >
-              <Barcode className="w-3.5 h-3.5 text-brand-600" aria-hidden="true" />
+              <Barcode className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
               <span>Scanner Hub</span>
             </button>
           </div>
@@ -386,7 +383,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
                 onClick={() => setActiveCategory(cat.id as any)}
                 className={`min-h-[36px] px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap shrink-0 transition-colors ${
                   activeCategory === cat.id
-                    ? 'bg-slate-900 text-white dark:bg-emerald-600'
+                    ? 'bg-[#2563EB] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -404,7 +401,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
           return (
             <div key={section.id} className="app-card p-4 sm:p-6 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
                   <IconComp className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -432,7 +429,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center shrink-0">
                           {step.num}
                         </span>
                         <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -449,7 +446,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
                         <button
                           type="button"
                           onClick={step.onAction}
-                          className="min-h-[36px] px-3 py-1.5 bg-white dark:bg-slate-800 text-brand-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+                          className="min-h-[36px] px-3 py-1.5 bg-[#EFF6FF] dark:bg-[#2563EB]/15 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/60 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
                         >
                           <span>{step.actionText}</span>
                           <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -461,10 +458,10 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
               </div>
 
               {section.tip && (
-                <div className="p-3 bg-slate-50/80 dark:bg-slate-900/55 border border-slate-200 dark:border-slate-800 rounded-xl flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                  <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                  <Lightbulb className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <strong>Tip: </strong>
+                    <strong className="text-slate-800 dark:text-slate-100">Tip: </strong>
                     <span>{section.tip}</span>
                   </div>
                 </div>
@@ -485,7 +482,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
                 setActiveCategory('all');
                 setSearchQuery('');
               }}
-              className="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold"
+              className="px-4 py-2 bg-[#2563EB] text-white rounded-xl text-xs font-bold"
             >
               Show All Topics
             </button>
@@ -494,27 +491,27 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
       </div>
 
       {/* Keyboard Shortcuts Reference */}
-      <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3 shadow-sm">
+      <div className="bg-storedesk-gradient text-white rounded-2xl p-5 sm:p-6 space-y-3 shadow-sm">
         <div className="flex items-center gap-2">
-          <Keyboard className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+          <Keyboard className="w-5 h-5 text-[#60A5FA]" aria-hidden="true" />
           <h3 className="text-sm sm:text-base font-bold">Desktop Counter Keyboard Shortcuts</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div className="p-3 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-between gap-2">
-            <span className="text-slate-300">Open Billing Register</span>
-            <kbd className="px-2 py-1 bg-slate-700 text-emerald-300 font-mono font-bold rounded shrink-0">
+          <div className="p-3 bg-white/10 rounded-xl border border-white/15 flex items-center justify-between gap-2">
+            <span className="text-blue-50">Open Billing Register</span>
+            <kbd className="px-2 py-1 bg-[#0F172A] text-[#60A5FA] font-mono font-bold rounded shrink-0">
               Space / F2
             </kbd>
           </div>
-          <div className="p-3 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-between gap-2">
-            <span className="text-slate-300">Close Popup</span>
-            <kbd className="px-2 py-1 bg-slate-700 text-emerald-300 font-mono font-bold rounded shrink-0">
+          <div className="p-3 bg-white/10 rounded-xl border border-white/15 flex items-center justify-between gap-2">
+            <span className="text-blue-50">Close Popup</span>
+            <kbd className="px-2 py-1 bg-[#0F172A] text-[#60A5FA] font-mono font-bold rounded shrink-0">
               Esc
             </kbd>
           </div>
-          <div className="p-3 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-between gap-2">
-            <span className="text-slate-300">Barcode Gun Scan</span>
-            <kbd className="px-2 py-1 bg-slate-700 text-emerald-300 font-mono font-bold rounded shrink-0">
+          <div className="p-3 bg-white/10 rounded-xl border border-white/15 flex items-center justify-between gap-2">
+            <span className="text-blue-50">Barcode Gun Scan</span>
+            <kbd className="px-2 py-1 bg-[#0F172A] text-[#60A5FA] font-mono font-bold rounded shrink-0">
               Pull Trigger
             </kbd>
           </div>

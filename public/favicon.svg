@@ -1,21 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0B4236"/>
-  <g transform="translate(8, 10) scale(0.75)">
-    <!-- Awning Top -->
-    <rect x="8" y="4" width="48" height="5" rx="2.5" fill="#7AE2A9"/>
-    <path d="M8 9H56L61 21C61 24.5 58 27 54.5 27C51.5 27 49 25 48 22.5C47 25 44.5 27 41.5 27C38.5 27 36 25 35 22.5C34 25 31.5 27 28.5 27C25.5 27 23 25 22 22.5C21 25 18.5 27 15.5 27C12 27 9 24.5 9 21L8 9Z" fill="#22A861"/>
-    <!-- Awning White/Mint Stripes -->
-    <path d="M18 9H25L24.5 24C22.5 24 21 23 20 21.5L18 9Z" fill="#E9FBF0"/>
-    <path d="M31 9H38L37.5 24C35.5 24 34 23 33 21.5L31 9Z" fill="#E9FBF0"/>
-    <path d="M44 9H51L51.5 24C49.5 24 48 23 47 21.5L44 9Z" fill="#E9FBF0"/>
-    <!-- Store Frame -->
-    <path d="M11 26V52H5" stroke="#E9FBF0" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M11 52H26" stroke="#E9FBF0" stroke-width="3.5" stroke-linecap="round"/>
-    <rect x="16" y="30" width="9" height="22" rx="1.5" fill="#6AD598" opacity="0.35"/>
-    <!-- Front Desk / Counter -->
-    <rect x="26" y="36" width="32" height="4.5" rx="2" fill="#E9FBF0"/>
-    <rect x="29" y="40.5" width="26" height="11" rx="1.5" fill="#39C97B"/>
-    <path d="M41 40.5V46.5H55" stroke="#0B4236" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M29 40.5V56M55 40.5V56" stroke="#E9FBF0" stroke-width="3.2" stroke-linecap="round"/>
-  </g>
+  <rect width="64" height="64" rx="16" fill="#2563EB"/>
+  <path
+    d="M17.5 14C15.6 14 14 15.2 13.4 17L10.5 24.5C10.5 27.6 13.1 30 16.5 30C18.8 30 20.8 28.8 21.8 27C22.8 28.8 24.8 30 27.1 30H36.9C39.2 30 41.2 28.8 42.2 27C43.2 28.8 45.2 30 47.5 30C50.9 30 53.5 27.6 53.5 24.5L50.6 17C50 15.2 48.4 14 46.5 14H17.5Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M12.5 24.5A6.5 5.5 0 0 0 25.5 24.5A6.5 5.5 0 0 0 38.5 24.5A6.5 5.5 0 0 0 51.5 24.5L48.4 16.5C47.8 15 46.4 14 44.8 14H19.2C17.6 14 16.2 15 15.6 16.5L12.5 24.5Z"
+    fill="#FFFFFF"
+  />
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M15.5 32.5H48.5V44.5C48.5 47.5 46.1 50 43 50H21C17.9 50 15.5 47.5 15.5 44.5V32.5ZM21.5 36.2C20.7 36.2 20 36.9 20 37.7V41.5C20 42.3 20.7 43 21.5 43H27C27.8 43 28.5 42.3 28.5 41.5V37.7C28.5 36.9 27.8 36.2 27 36.2H21.5ZM35 36.2C34.2 36.2 33.5 36.9 33.5 37.7V45.5H43.5V37.7C43.5 36.9 42.8 36.2 42 36.2H35Z"
+    fill="#FFFFFF"
+  />
 </svg>

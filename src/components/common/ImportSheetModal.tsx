@@ -258,7 +258,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
     const worksheet = XLSX.utils.json_to_sheet(templateData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Sample Products');
-    XLSX.writeFile(workbook, 'store_desk_products_sample_template.xlsx');
+    XLSX.writeFile(workbook, 'retails_gm_products_sample_template.xlsx');
   };
 
   const handleSaveToStore = async () => {
@@ -303,21 +303,18 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-[#131b24] w-full max-w-4xl rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[94dvh] overflow-hidden"
+        className="bg-white dark:bg-[#111A2E] w-full max-w-4xl rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[94dvh] overflow-hidden"
       >
         {/* Header */}
         <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/90 dark:bg-slate-900/50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2 className="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                 Import Products (Excel / CSV)
               </h2>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                Auto-reads names, stock, prices, and expiry dates
-              </p>
             </div>
           </div>
           <button
@@ -343,9 +340,9 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
                     handleFileUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                className="border-2 border-dashed border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50 rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-colors flex flex-col items-center justify-center gap-3"
+                className="border-2 border-dashed border-blue-200 dark:border-blue-800/70 bg-[#EFF6FF]/40 dark:bg-[#2563EB]/10 hover:bg-[#EFF6FF]/70 rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-colors flex flex-col items-center justify-center gap-3"
               >
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/60 text-brand-700 dark:text-emerald-300 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
                   <Upload className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div>
@@ -353,7 +350,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
                     Tap to choose or drop your catalog file
                   </h3>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
-                    Supports Excel (<span className="font-bold text-brand-700">.xlsx, .xls</span>) and Google Sheets (<span className="font-bold text-brand-700">.csv</span>)
+                    Supports <span className="font-bold text-[#2563EB] dark:text-[#60A5FA]">.xlsx, .xls, .csv</span>
                   </p>
                 </div>
                 <input
@@ -372,35 +369,29 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
                   <div className="font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-brand-600" aria-hidden="true" />
-                    <span>Need a template?</span>
+                    <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                    <span>Sample Template (.xlsx)</span>
                   </div>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    Download our sample Excel file pre-filled with grocery and medicine columns.
-                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleDownloadTemplate}
                   className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 shrink-0"
                 >
-                  <Download className="w-3.5 h-3.5 text-brand-600" aria-hidden="true" />
+                  <Download className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
                   <span>Download Sample</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-[#EFF6FF]/70 dark:bg-[#2563EB]/15 border border-blue-200 dark:border-blue-800/60 rounded-2xl">
                 <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-brand-600 shrink-0" aria-hidden="true" />
+                  <CheckCircle2 className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                   <div>
-                    <h4 className="font-bold text-xs text-emerald-950 dark:text-emerald-200">
+                    <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100">
                       Found {parsedRows.length} products in {file?.name}
                     </h4>
-                    <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
-                      Review below and tap Import to add them to your store.
-                    </p>
                   </div>
                 </div>
                 <button
@@ -432,7 +423,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
                       </div>
                     </div>
                     <div className="text-right shrink-0 num-tabular">
-                      <div className="font-bold text-brand-700 dark:text-emerald-400">
+                      <div className="font-bold text-[#2563EB] dark:text-[#60A5FA]">
                         {currency}{r.sellingPrice}
                       </div>
                       <div className="text-[10px] text-slate-400">Cost {currency}{r.costPrice}</div>

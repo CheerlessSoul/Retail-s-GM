@@ -106,12 +106,12 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-[#131b24] border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-3xl w-full max-h-[94dvh] flex flex-col overflow-hidden"
+        className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-3xl w-full max-h-[94dvh] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
               <Barcode className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -119,14 +119,11 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
                 <h2 className="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                   Barcode Scanner &amp; Sync Hub
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] animate-pulse" />
                   Ready
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                USB/Bluetooth barcode guns, camera scanner &amp; sales sync
-              </p>
             </div>
           </div>
           <button
@@ -146,7 +143,7 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
             onClick={() => setActiveTab('hardware')}
             className={`min-h-[42px] px-3 border-b-2 whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               activeTab === 'hardware'
-                ? 'border-brand-600 text-brand-700 dark:text-emerald-400'
+                ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
                 : 'border-transparent text-slate-500'
             }`}
           >
@@ -158,7 +155,7 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
             onClick={() => setActiveTab('camera')}
             className={`min-h-[42px] px-3 border-b-2 whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               activeTab === 'camera'
-                ? 'border-brand-600 text-brand-700 dark:text-emerald-400'
+                ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
                 : 'border-transparent text-slate-500'
             }`}
           >
@@ -170,7 +167,7 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
             onClick={() => setActiveTab('sync')}
             className={`min-h-[42px] px-3 border-b-2 whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               activeTab === 'sync'
-                ? 'border-brand-600 text-brand-700 dark:text-emerald-400'
+                ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA]'
                 : 'border-transparent text-slate-500'
             }`}
           >
@@ -183,16 +180,16 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
           {activeTab === 'hardware' && (
             <div className="space-y-4">
-              <div className="p-4 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+              <div className="p-4 bg-[#EFF6FF]/70 dark:bg-[#2563EB]/10 border border-blue-200 dark:border-blue-900/60 rounded-2xl flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-100">
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                     Hardware Scanner Listener Active
                   </h4>
-                  <p className="text-xs text-emerald-800/85 dark:text-emerald-300">
-                    Works plug-and-play with Honeywell, Zebra, TVS, and Bluetooth barcode guns. Zero drivers needed.
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Plug-and-play HID support for USB &amp; Bluetooth barcode guns.
                   </p>
                 </div>
               </div>
@@ -200,7 +197,7 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
               <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Laptop className="w-4 h-4 text-brand-600" aria-hidden="true" />
+                    <Laptop className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
                     <span>Live Scanner Test</span>
                   </h4>
                   <span className="text-[11px] text-slate-500">Pull trigger below</span>
@@ -217,10 +214,10 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
                 {testScannedCode ? (
                   <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-bold text-brand-700 dark:text-emerald-400">
+                      <span className="text-xs font-mono font-bold text-[#2563EB] dark:text-[#60A5FA]">
                         Code: {testScannedCode}
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]">
                         Verified ({testSpeed}ms)
                       </span>
                     </div>
@@ -241,7 +238,7 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
                               onOpenPosWithBarcode(matchedProduct.barcode);
                               onClose();
                             }}
-                            className="px-3 py-1.5 text-xs font-bold bg-brand-600 text-white rounded-xl"
+                            className="px-3 py-1.5 text-xs font-bold bg-[#2563EB] text-white rounded-xl"
                           >
                             Add to Bill
                           </button>
@@ -281,19 +278,19 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
 
           {activeTab === 'camera' && (
             <div className="space-y-4 text-center py-6">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] mx-auto flex items-center justify-center">
                 <Camera className="w-8 h-8" aria-hidden="true" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Use Device Camera as Scanner
               </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Scan EAN, UPC, or QR codes directly off product packaging using your phone camera or webcam.
+                Scan EAN, UPC, or QR codes using your camera.
               </p>
               <button
                 type="button"
                 onClick={() => setShowCameraScanner(true)}
-                className="min-h-[44px] px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl inline-flex items-center gap-2 shadow-sm"
+                className="min-h-[44px] px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs rounded-xl inline-flex items-center gap-2 shadow-sm"
               >
                 <Camera className="w-4 h-4" aria-hidden="true" />
                 <span>Launch Camera Scanner</span>
@@ -303,10 +300,10 @@ export const ScannerHardwareHubModal: React.FC<ScannerHardwareHubModalProps> = (
 
           {activeTab === 'sync' && (
             <div className="space-y-4">
-              <div className="p-4 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 bg-[#EFF6FF]/70 dark:bg-[#2563EB]/10 border border-blue-200 dark:border-blue-900/60 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <FileSpreadsheet className="w-5 h-5 text-brand-600 shrink-0" aria-hidden="true" />
+                    <FileSpreadsheet className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                     <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       Bulk Sold Sheet Import
                     </h4>

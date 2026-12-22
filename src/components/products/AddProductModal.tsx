@@ -169,21 +169,18 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[94dvh] flex flex-col"
+          className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[94dvh] flex flex-col"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-9 h-9 bg-brand-600 text-white rounded-xl flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 bg-[#2563EB] text-white rounded-xl flex items-center justify-center shrink-0">
                 <Plus className="w-5 h-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <h2 className="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                   Add Product &amp; Stock Batch
                 </h2>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Manual entry, barcode camera scan, or label photo OCR
-                </p>
               </div>
             </div>
             <button
@@ -203,7 +200,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               onClick={() => setActiveMode('manual')}
               className={`min-h-[44px] py-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center justify-center gap-1.5 ${
                 activeMode === 'manual'
-                  ? 'border-brand-600 text-brand-700 dark:text-emerald-400 bg-white dark:bg-[#131b24]'
+                  ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA] bg-white dark:bg-[#111A2E]'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -215,11 +212,11 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
               onClick={() => setActiveMode('ocr')}
               className={`min-h-[44px] py-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center justify-center gap-1.5 ${
                 activeMode === 'ocr'
-                  ? 'border-brand-600 text-brand-700 dark:text-emerald-400 bg-white dark:bg-[#131b24]'
+                  ? 'border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA] bg-white dark:bg-[#111A2E]'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              <ScanLine className="w-4 h-4 text-brand-600" aria-hidden="true" />
+              <ScanLine className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
               <span>Scan Label Photo</span>
             </button>
           </div>
@@ -234,7 +231,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
           {activeMode === 'ocr' ? (
             <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 pb-safe">
               <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center bg-slate-50/70 dark:bg-slate-900/30">
-                <div className="w-12 h-12 mx-auto mb-3 bg-emerald-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 mx-auto mb-3 bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] rounded-xl flex items-center justify-center">
                   <Camera className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1">
@@ -283,22 +280,19 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             <form onSubmit={handleManualSubmit} className="flex flex-col flex-1 min-h-0">
               <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
                 {/* Barcode quick trigger */}
-                <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 rounded-xl flex items-center justify-between gap-2">
+                <div className="p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Barcode className="w-5 h-5 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <Barcode className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                         Scan Barcode with Camera
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        Auto-fill barcode from package
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowBarcodeScanner(true)}
-                    className="min-h-[38px] px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shrink-0"
+                    className="min-h-[38px] px-3 py-1.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shrink-0"
                   >
                     <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Scan</span>
@@ -386,9 +380,9 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/60 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 bg-[#EFF6FF]/60 dark:bg-[#2563EB]/10 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-brand-800 dark:text-emerald-300 mb-1">
+                    <label className="block text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] mb-1">
                       Expiry Date *
                     </label>
                     <input
@@ -396,7 +390,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       required
                       value={expiryDate}
                       onChange={(e) => setExpiryDate(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800"
+                      className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-800"
                     />
                   </div>
                   <div>

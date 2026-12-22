@@ -14,7 +14,7 @@ import { loadSampleDemoData } from '../../db/seedData';
 import { detectCurrencyFromIp, getCachedGeoCurrency } from '../../services/geoCurrencyService';
 import { cloudSyncService } from '../../services/cloudSyncService';
 import { db } from '../../db';
-import { StoreDeskLogo } from '../common/StoreDeskLogo';
+import { StoreDeskIcon } from '../common/StoreDeskLogo';
 
 interface StoreSetupModalProps {
   isOpen: boolean;
@@ -114,25 +114,28 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/75 backdrop-blur-xs modal-backdrop">
-      <div className="bg-white dark:bg-[#131b24] w-full max-w-xl rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
+      <div className="bg-white dark:bg-[#111A2E] w-full max-w-xl rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
         {/* Header */}
-        <div className="textured-dark-chrome p-4 sm:p-5 text-white shrink-0">
+        <div className="bg-storedesk-gradient p-4 sm:p-5 text-white shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center shrink-0 p-1 shadow-xs">
-                <StoreDeskLogo size={32} />
+              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <StoreDeskIcon className="w-6 h-6 text-white" />
               </div>
               <div className="min-w-0">
                 <h1 className="font-display text-base sm:text-lg font-extrabold tracking-tight truncate">
-                  Welcome to Store desk
+                  Welcome to StoreDesk
                 </h1>
+                <p className="text-xs text-blue-100/85 truncate">
+                  Your entire store, one desk.
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 text-[11px] font-bold bg-black/25 px-2.5 py-1 rounded-full shrink-0">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  step === 'profile' ? 'bg-amber-300' : 'bg-emerald-300'
+                  step === 'profile' ? 'bg-amber-300' : 'bg-[#60A5FA]'
                 }`}
               />
               <span>Step {step === 'profile' ? '1 / 2' : '2 / 2'}</span>
@@ -211,7 +214,7 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                       onClick={() => setStoreType(opt.id)}
                       className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
                         storeType === opt.id
-                          ? 'border-brand-600 bg-emerald-50/70 dark:bg-emerald-950/35 text-slate-900 dark:text-slate-100 ring-1 ring-brand-600'
+                          ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/15 text-slate-900 dark:text-slate-100 ring-1 ring-[#2563EB]'
                           : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 bg-white dark:bg-slate-900/40'
                       }`}
                     >
@@ -230,7 +233,7 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                       <div
                         className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                           storeType === opt.id
-                            ? 'border-brand-600 bg-brand-600 text-white'
+                            ? 'border-[#2563EB] bg-[#2563EB] text-white'
                             : 'border-slate-300 dark:border-slate-600'
                         }`}
                       >
@@ -243,7 +246,7 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full min-h-[46px] py-2.5 rounded-xl font-bold text-sm text-white bg-brand-600 hover:bg-brand-700 transition-all flex items-center justify-center gap-2 shadow-sm"
+                className="w-full min-h-[46px] py-2.5 rounded-xl font-bold text-sm text-white bg-[#2563EB] hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-sm"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -255,9 +258,6 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                 <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100">
                   Choose How to Start
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Load demo data to test immediately, import your Excel catalog, or start adding items.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -276,20 +276,20 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                     await cloudSyncService.pushAllLocalToCloud();
                     window.location.reload();
                   }}
-                  className="p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/35 hover:border-emerald-500 text-left flex flex-col justify-between gap-3"
+                  className="p-4 rounded-2xl border border-blue-200 dark:border-blue-800/70 bg-[#EFF6FF]/70 dark:bg-[#2563EB]/15 hover:border-[#2563EB] text-left flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center mb-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center mb-2.5">
                       <Sparkles className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                       1-Click Demo Store
                     </h3>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
-                      Sample kirana items, live expiries, and sales history ready to explore.
+                      Sample products &amp; sales history
                     </p>
                   </div>
-                  <span className="text-xs font-extrabold text-brand-700 dark:text-emerald-400 flex items-center gap-1">
+                  <span className="text-xs font-extrabold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1">
                     Load Demo <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                 </button>
@@ -298,20 +298,20 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleFinish('import_sheet')}
-                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-500 bg-white dark:bg-slate-900/50 text-left flex flex-col justify-between gap-3"
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-[#2563EB] bg-white dark:bg-slate-900/50 text-left flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-brand-700 dark:text-emerald-400 flex items-center justify-center mb-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-2.5">
                       <FileSpreadsheet className="w-4.5 h-4.5" aria-hidden="true" />
                     </div>
                     <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                       Import Sheet (.xlsx)
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                      Upload Excel or Google Sheets CSV to bulk-add products and stock.
+                      Upload Excel or CSV catalog
                     </p>
                   </div>
-                  <span className="text-xs font-extrabold text-brand-700 dark:text-emerald-400 flex items-center gap-1">
+                  <span className="text-xs font-extrabold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1">
                     Upload File <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                 </button>
@@ -320,7 +320,7 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleFinish('add_product')}
-                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-slate-400 bg-white dark:bg-slate-900/50 text-left flex flex-col justify-between gap-3"
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-[#2563EB] bg-white dark:bg-slate-900/50 text-left flex flex-col justify-between gap-3"
                 >
                   <div>
                     <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center mb-2.5">
@@ -330,7 +330,7 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                       Add Manually
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                      Add items one by one or scan package labels &amp; barcodes.
+                      Scan or enter items directly
                     </p>
                   </div>
                   <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1">
@@ -339,10 +339,7 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-                <span className="text-slate-500 text-xs text-center sm:text-left">
-                  You can add or import products anytime later.
-                </span>
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   disabled={isSubmitting}
@@ -359,14 +356,14 @@ export const StoreSetupModal: React.FC<StoreSetupModalProps> = ({
         {/* Footer */}
         <div className="px-4 sm:px-5 py-3 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 pb-safe shrink-0">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-brand-600 shrink-0" aria-hidden="true" />
-            <span>100% Offline-Ready in your browser</span>
+            <ShieldCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
+            <span>Offline-ready &amp; synced</span>
           </span>
           {step === 'choice' && (
             <button
               type="button"
               onClick={() => setStep('profile')}
-              className="text-brand-700 dark:text-emerald-400 font-bold"
+              className="text-[#2563EB] dark:text-[#60A5FA] font-bold"
             >
               &larr; Back
             </button>

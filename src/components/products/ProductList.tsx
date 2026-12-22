@@ -137,14 +137,14 @@ export const ProductList: React.FC<ProductListProps> = ({
     }
     if (diffDays <= 7) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300 shrink-0">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 shrink-0">
           <AlertTriangle className="w-3 h-3" aria-hidden="true" />
           {diffDays}{strings.products.daysLeft}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-950/60 dark:text-[#60A5FA] shrink-0">
         <Clock className="w-3 h-3" aria-hidden="true" />
         {diffDays}{strings.products.daysLeft}
       </span>
@@ -172,16 +172,16 @@ export const ProductList: React.FC<ProductListProps> = ({
       const pct = Math.max(15, Math.min(100, Math.round((diffDays / 30) * 100)));
       return (
         <div className="mt-2.5 space-y-1">
-          <div className="flex justify-between text-[10px] font-semibold text-orange-700 dark:text-orange-400">
+          <div className="flex justify-between text-[10px] font-semibold text-amber-700 dark:text-amber-400">
             <span>
               {strings.products.sellSoon}: {diffDays}d
             </span>
-            <span className="px-1.5 py-0.2 rounded bg-orange-100 dark:bg-orange-950/70 text-[9px] font-bold">
+            <span className="px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-950/70 text-[9px] font-bold">
               {strings.products.offerBadge}
             </span>
           </div>
           <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
-            <div className="bg-orange-500 h-full rounded-full" style={{ width: `${pct}%` }} />
+            <div className="bg-amber-500 h-full rounded-full" style={{ width: `${pct}%` }} />
           </div>
         </div>
       );
@@ -223,9 +223,9 @@ export const ProductList: React.FC<ProductListProps> = ({
             <button
               type="button"
               onClick={onOpenImportSheet}
-              className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#131b24] border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 shadow-xs"
+              className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 shadow-xs"
             >
-              <FileSpreadsheet className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <FileSpreadsheet className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
               <span className="truncate">{strings.products.importSheet}</span>
             </button>
           )}
@@ -233,7 +233,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           <button
             type="button"
             onClick={() => (onOpenAddProduct ? onOpenAddProduct() : setShowAddModal(true))}
-            className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98]"
+            className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98]"
           >
             <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{strings.products.addProduct}</span>
@@ -273,7 +273,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                 onClick={() => setShowBarcodeScanner(true)}
                 aria-label={strings.products.scanCode}
                 title={strings.products.scanCode}
-                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 flex items-center gap-1 text-xs font-bold transition-colors"
+                className="px-2.5 py-1.5 rounded-lg bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800 hover:bg-blue-100/70 flex items-center gap-1 text-xs font-bold transition-colors"
               >
                 <Barcode className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">{strings.products.scanCode}</span>
@@ -290,7 +290,7 @@ export const ProductList: React.FC<ProductListProps> = ({
               aria-pressed={viewMode === 'grid'}
               className={`p-2 rounded-lg transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                  ? 'bg-white dark:bg-slate-700 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
               title={strings.products.gridView}
@@ -304,7 +304,7 @@ export const ProductList: React.FC<ProductListProps> = ({
               aria-pressed={viewMode === 'table'}
               className={`p-2 rounded-lg transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                  ? 'bg-white dark:bg-slate-700 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
               title={strings.products.tableView}
@@ -331,7 +331,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                 onClick={() => setSelectedCategory(cat)}
                 className={`snap-start px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all border min-h-[36px] ${
                   active
-                    ? 'bg-slate-900 dark:bg-emerald-600 text-white border-slate-900 dark:border-emerald-600 shadow-xs'
+                    ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
                     : 'bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
@@ -344,18 +344,18 @@ export const ProductList: React.FC<ProductListProps> = ({
 
       {/* 3. Catalog Display */}
       {products.length === 0 ? (
-        <div className="app-card p-6 sm:p-10 text-center max-w-xl mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-4 border border-brand-200/80 dark:border-brand-800/60">
-            <Package className="w-7 h-7" aria-hidden="true" />
+        <div className="app-card p-6 sm:p-10 text-center max-w-lg mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] dark:bg-brand-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mx-auto mb-3 border border-blue-200/70 dark:border-blue-800/60">
+            <Package className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-slate-100">
             {strings.products.emptyTitle}
           </h3>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 mt-5">
             <button
               type="button"
               onClick={() => (onOpenAddProduct ? onOpenAddProduct() : setShowAddModal(true))}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 flex items-center justify-center gap-2 shadow-sm"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] flex items-center justify-center gap-2 shadow-sm"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>{strings.products.addProduct}</span>
@@ -364,9 +364,9 @@ export const ProductList: React.FC<ProductListProps> = ({
               <button
                 type="button"
                 onClick={onOpenImportSheet}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-[#d5e3db] dark:border-[#1c3830] hover:bg-slate-50 flex items-center justify-center gap-2"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
               >
-                <FileSpreadsheet className="w-4 h-4 text-brand-600" aria-hidden="true" />
+                <FileSpreadsheet className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
                 <span>{strings.products.importSheet}</span>
               </button>
             )}
@@ -374,10 +374,10 @@ export const ProductList: React.FC<ProductListProps> = ({
               <button
                 type="button"
                 onClick={onLoadDemoData}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-brand-800 dark:text-brand-200 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 hover:bg-brand-100 flex items-center justify-center gap-2"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-brand-950/50 border border-blue-200 dark:border-blue-800 hover:bg-blue-100/70 flex items-center justify-center gap-2"
               >
-                <Sparkles className="w-4 h-4 text-brand-600" aria-hidden="true" />
-                <span>Load Demo Store</span>
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Load Demo</span>
               </button>
             )}
           </div>
@@ -386,15 +386,18 @@ export const ProductList: React.FC<ProductListProps> = ({
         <div className="app-card p-8 text-center">
           <Tag className="w-10 h-10 text-slate-400 mx-auto mb-2" aria-hidden="true" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-            No matching products
+            No products match your search
           </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            Try another keyword or clear your category filter.
+          </p>
           <button
             type="button"
             onClick={() => {
               setSearchTerm('');
               setSelectedCategory('All');
             }}
-            className="mt-4 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-brand-800 dark:bg-brand-600 text-white"
+            className="mt-4 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900"
           >
             Show All Items
           </button>
@@ -429,7 +432,7 @@ export const ProductList: React.FC<ProductListProps> = ({
 
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
+                        <h3 className="font-bold text-sm text-[#0F172A] dark:text-slate-100 line-clamp-2 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors leading-snug">
                           {product.name}
                         </h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
@@ -438,7 +441,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="text-base font-extrabold text-brand-700 dark:text-emerald-400 num-tabular">
+                        <div className="text-base font-extrabold text-[#2563EB] dark:text-[#60A5FA] num-tabular">
                           {currency}{product.sellingPrice.toFixed(0)}
                         </div>
                         <div className="text-[10px] text-slate-400 num-tabular">
@@ -466,7 +469,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                       </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 group-hover:text-brand-600 dark:group-hover:text-emerald-400">
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA]">
                       <span>{strings.products.detailsLabel}</span>
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
@@ -534,7 +537,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                           <td className="px-4 py-3 text-slate-600 dark:text-slate-400 num-tabular">
                             {currency}{product.costPrice.toFixed(2)}
                           </td>
-                          <td className="px-4 py-3 font-bold text-brand-700 dark:text-emerald-400 num-tabular">
+                          <td className="px-4 py-3 font-bold text-[#2563EB] dark:text-[#60A5FA] num-tabular">
                             {currency}{product.sellingPrice.toFixed(2)}
                           </td>
                           <td className="px-4 py-3">

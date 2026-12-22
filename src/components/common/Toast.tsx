@@ -41,19 +41,19 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
     <div
       className={`pointer-events-auto p-3.5 rounded-2xl border shadow-lg flex items-start gap-3 transition-all duration-200 backdrop-blur-md ${
         toast.type === 'success'
-          ? 'bg-emerald-50/95 dark:bg-emerald-950/95 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+          ? 'bg-white/95 dark:bg-[#111A2E]/95 border-blue-200 dark:border-blue-800/70 text-slate-900 dark:text-slate-100'
           : toast.type === 'error'
-          ? 'bg-red-50/95 dark:bg-red-950/95 border-red-200 dark:border-red-800 text-red-950 dark:text-red-100'
-          : 'bg-white/95 dark:bg-[#131b24]/95 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+          ? 'bg-white/95 dark:bg-[#111A2E]/95 border-red-200 dark:border-red-800/70 text-red-900 dark:text-red-100'
+          : 'bg-white/95 dark:bg-[#111A2E]/95 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
       }`}
     >
       <div className="shrink-0 mt-0.5">
         {toast.type === 'success' ? (
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <CheckCircle2 className="w-5 h-5 text-emerald-500" aria-hidden="true" />
         ) : toast.type === 'error' ? (
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" aria-hidden="true" />
+          <AlertCircle className="w-5 h-5 text-red-500" aria-hidden="true" />
         ) : (
-          <Info className="w-5 h-5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+          <Info className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
         )}
       </div>
 

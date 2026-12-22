@@ -180,7 +180,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `store-desk-expiry-report-${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `storedesk-expiry-report-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -189,106 +189,102 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
     <div className="space-y-4 sm:space-y-5">
       {/* Header */}
       <div>
-        <h1 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+        <h1 className="font-display text-lg sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 tracking-tight">
           {strings.expiry.title}
         </h1>
       </div>
 
-      {/* Interactive Filter KPI Cards */}
+      {/* Unified Clean Filter KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={() => setFilterMode('expired')}
-          className={`p-3.5 rounded-2xl border text-left transition-all ${
+          className={`app-card p-3.5 sm:p-4 text-left transition-all ${
             filterMode === 'expired'
-              ? 'app-card border-red-500 ring-2 ring-red-500/20'
-              : 'app-card hover:border-red-300'
+              ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#EFF6FF]/60 dark:bg-brand-950/35'
+              : 'hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400 truncate">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               {strings.expiry.cardExpired}
             </span>
-            <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
+            <ShieldAlert className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-red-700 dark:text-red-300 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {expiredBatches.length}
           </div>
-          <div className="text-[11px] text-red-600 dark:text-red-400 mt-0.5 truncate num-tabular">
-            {strings.expiry.cardExpiredSub
-              .replace('{currency}', currency)
-              .replace('{val}', expiredLossValue.toFixed(0))}
+          <div className="text-[11px] text-red-600 dark:text-red-400 font-semibold mt-0.5 truncate num-tabular">
+            {currency}{expiredLossValue.toFixed(0)} loss
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => setFilterMode('urgent')}
-          className={`p-3.5 rounded-2xl border text-left transition-all ${
+          className={`app-card p-3.5 sm:p-4 text-left transition-all ${
             filterMode === 'urgent'
-              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
-              : 'app-card hover:border-brand-300'
+              ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#EFF6FF]/60 dark:bg-brand-950/35'
+              : 'hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400 truncate">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               {strings.expiry.cardUrgent}
             </span>
-            <AlertTriangle className="w-4 h-4 text-orange-500 shrink-0" aria-hidden="true" />
+            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-orange-600 dark:text-orange-400 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {urgentBatches.length}
           </div>
-          <div className="text-[11px] text-orange-700 dark:text-orange-400 mt-0.5 truncate num-tabular">
-            {strings.expiry.cardUrgentSub
-              .replace('{currency}', currency)
-              .replace('{val}', atRiskValue.toFixed(0))}
+          <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 truncate num-tabular">
+            {currency}{atRiskValue.toFixed(0)} at risk
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => setFilterMode('warning')}
-          className={`p-3.5 rounded-2xl border text-left transition-all ${
+          className={`app-card p-3.5 sm:p-4 text-left transition-all ${
             filterMode === 'warning'
-              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
-              : 'app-card hover:border-brand-300'
+              ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#EFF6FF]/60 dark:bg-brand-950/35'
+              : 'hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 truncate">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               {strings.expiry.cardWarning}
             </span>
-            <Clock className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {warningBatches.length}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-            {strings.expiry.cardWarningSub}
+            8–30 days left
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => setFilterMode('safe')}
-          className={`p-3.5 rounded-2xl border text-left transition-all ${
+          className={`app-card p-3.5 sm:p-4 text-left transition-all ${
             filterMode === 'safe'
-              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
-              : 'app-card hover:border-brand-300'
+              ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#EFF6FF]/60 dark:bg-brand-950/35'
+              : 'hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               {strings.expiry.cardSafe}
             </span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {safeBatches.length}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-            {strings.expiry.cardSafeSub}
+            &gt; 30 days left
           </div>
         </button>
       </div>
@@ -330,18 +326,18 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           </button>
         </div>
 
-        {/* Single-Line Scrollable Filter Pills */}
+        {/* Unified Single-Line Filter Pills */}
         <div
           role="tablist"
           aria-label="Expiry Status Filter"
           className="flex items-center flex-nowrap gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-xs"
         >
           {[
-            { id: 'expired', label: `${strings.expiry.filterExpired} (${expiredBatches.length})`, activeClass: 'bg-red-600 text-white' },
-            { id: 'urgent', label: `${strings.expiry.filterUrgent} (${urgentBatches.length})`, activeClass: 'bg-brand-800 text-white' },
-            { id: 'warning', label: `${strings.expiry.filterWarning} (${warningBatches.length})`, activeClass: 'bg-brand-700 text-white' },
-            { id: 'safe', label: `${strings.expiry.filterSafe} (${safeBatches.length})`, activeClass: 'bg-brand-600 text-white' },
-            { id: 'all', label: `${strings.expiry.filterAll} (${activeBatches.length})`, activeClass: 'bg-brand-950 dark:bg-brand-600 text-white' },
+            { id: 'expired', label: `${strings.expiry.filterExpired} (${expiredBatches.length})` },
+            { id: 'urgent', label: `${strings.expiry.filterUrgent} (${urgentBatches.length})` },
+            { id: 'warning', label: `${strings.expiry.filterWarning} (${warningBatches.length})` },
+            { id: 'safe', label: `${strings.expiry.filterSafe} (${safeBatches.length})` },
+            { id: 'all', label: `${strings.expiry.filterAll} (${activeBatches.length})` },
           ].map((tab) => {
             const active = filterMode === tab.id;
             return (
@@ -353,7 +349,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                 onClick={() => setFilterMode(tab.id as typeof filterMode)}
                 className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap shrink-0 min-h-[36px] transition-colors ${
                   active
-                    ? `${tab.activeClass} shadow-xs`
+                    ? 'bg-[#2563EB] text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -378,13 +374,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           return (
             <div
               key={batch.id}
-              className={`app-card p-4 space-y-3 ${
-                isExpired
-                  ? 'border-red-200 dark:border-red-900/70'
-                  : isUrgent
-                  ? 'border-orange-200 dark:border-orange-900/70'
-                  : ''
-              }`}
+              className="app-card p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -397,24 +387,24 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                 </div>
 
                 {days === 0 ? (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-200 shrink-0">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border border-red-200/70 dark:border-red-900/50 shrink-0">
                     TODAY
                   </span>
                 ) : isExpired ? (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300 shrink-0">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border border-red-200/70 dark:border-red-900/50 shrink-0">
                     EXPIRED
                   </span>
                 ) : isUrgent ? (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300 shrink-0">
-                    URGENT ({days}d)
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/50 shrink-0">
+                    {days}d left
                   </span>
                 ) : isUpcoming ? (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 shrink-0">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-950/50 dark:text-[#60A5FA] border border-blue-200/70 dark:border-blue-900/50 shrink-0">
                     {days}d left
                   </span>
                 ) : (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 shrink-0">
-                    FRESH ({days}d)
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">
+                    {days}d left
                   </span>
                 )}
               </div>
@@ -479,7 +469,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => openClearanceModal(batch, product)}
-                  className="w-full min-h-[42px] px-3 py-2 text-xs font-bold text-orange-800 dark:text-orange-200 bg-orange-100 dark:bg-orange-950/60 hover:bg-orange-200 rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[42px] px-3 py-2 text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#2563EB]/15 border border-blue-200/80 dark:border-blue-800/60 hover:bg-blue-100/70 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{strings.expiry.clearanceBtn}</span>
@@ -524,13 +514,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                 return (
                   <tr
                     key={batch.id}
-                    className={`transition-colors ${
-                      isExpired
-                        ? 'bg-red-50/40 dark:bg-red-950/20 hover:bg-red-50/70'
-                        : isUrgent
-                        ? 'bg-orange-50/30 dark:bg-orange-950/15 hover:bg-orange-50/60'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                    }`}
+                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                   >
                     <td className="px-4 py-3">
                       <div className="font-bold text-slate-900 dark:text-slate-100">
@@ -556,11 +540,11 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                           Expired {Math.abs(days)}d ago
                         </span>
                       ) : isUrgent ? (
-                        <span className="font-bold text-orange-600 dark:text-orange-400">
+                        <span className="font-bold text-amber-600 dark:text-amber-400">
                           {days}d left
                         </span>
                       ) : isUpcoming ? (
-                        <span className="font-semibold text-amber-600 dark:text-amber-400">
+                        <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                           {days}d left
                         </span>
                       ) : (
@@ -572,24 +556,24 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                     </td>
                     <td className="px-4 py-3">
                       {days === 0 ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border border-red-200/70 dark:border-red-900/50">
                           EXPIRES TODAY
                         </span>
                       ) : isExpired ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300">
-                          QUARANTINED
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border border-red-200/70 dark:border-red-900/50">
+                          EXPIRED
                         </span>
                       ) : isUrgent ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-950/70 dark:text-orange-300">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/50">
                           URGENT
                         </span>
                       ) : isUpcoming ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-950/50 dark:text-[#60A5FA] border border-blue-200/70 dark:border-blue-900/50">
                           UPCOMING
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                          FRESH
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          OK
                         </span>
                       )}
                     </td>
@@ -635,14 +619,14 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => openClearanceModal(batch, product)}
-                            className="px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 dark:text-orange-300 bg-orange-100 dark:bg-orange-950/60 hover:bg-orange-200 rounded-lg transition-colors flex items-center gap-1"
+                            className="px-2.5 py-1.5 text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#2563EB]/15 border border-blue-200/80 dark:border-blue-800/60 hover:bg-blue-100/70 rounded-lg transition-colors flex items-center gap-1"
                           >
                             <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{strings.expiry.clearanceBtn}</span>
                           </button>
                         ) : (
                           <span className="text-[11px] text-slate-400 font-medium">
-                            {strings.expiry.safeOnShelf}
+                            —
                           </span>
                         )}
                       </div>
@@ -671,15 +655,15 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 pb-safe shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4"
+            className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 pb-safe shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {strings.expiry.clearanceModalTitle}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {strings.expiry.clearanceModalDesc} ({clearanceModalBatch.batch.expiryDate})
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 num-tabular">
+                  Exp: {clearanceModalBatch.batch.expiryDate}
                 </p>
               </div>
               <button
@@ -728,7 +712,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                         onClick={() => handleSelectDiscountPreset(pct)}
                         className={`min-h-[40px] py-1.5 text-xs font-bold rounded-xl border transition-colors ${
                           isSelected
-                            ? 'bg-orange-600 text-white border-orange-600 shadow-xs'
+                            ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
                             : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                         }`}
                       >
@@ -753,7 +737,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                       value={discountPercent}
                       onChange={(e) => handleCustomDiscountChange(e.target.value)}
                       placeholder="e.g. 20"
-                      className="w-full min-h-[42px] pl-3 pr-7 py-2 text-base sm:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-orange-500 num-tabular"
+                      className="w-full min-h-[42px] pl-3 pr-7 py-2 text-base sm:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB] num-tabular"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                       %
@@ -776,18 +760,18 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
                       value={customPriceInput}
                       onChange={(e) => handleCustomPriceChange(e.target.value)}
                       placeholder="Custom price"
-                      className="w-full min-h-[42px] pl-7 pr-3 py-2 text-base sm:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-orange-500 num-tabular"
+                      className="w-full min-h-[42px] pl-7 pr-3 py-2 text-base sm:text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB] num-tabular"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 bg-orange-50 dark:bg-orange-950/30 rounded-xl border border-orange-200 dark:border-orange-900/50 space-y-1 text-xs">
+              <div className="p-3.5 bg-[#EFF6FF] dark:bg-slate-900/80 rounded-xl border border-blue-200/70 dark:border-slate-700 space-y-1 text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-orange-800 dark:text-orange-300 font-semibold">
+                  <span className="text-slate-700 dark:text-slate-300 font-semibold">
                     {strings.expiry.newPriceLabel}
                   </span>
-                  <span className="text-xl font-extrabold text-orange-600 dark:text-orange-400 num-tabular">
+                  <span className="text-xl font-extrabold text-[#2563EB] dark:text-[#60A5FA] num-tabular">
                     {currency}
                     {resolvedNewPrice}
                   </span>
@@ -820,7 +804,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
               <button
                 type="button"
                 onClick={handleApplyClearance}
-                className="min-h-[44px] px-4 py-2 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-xl transition-colors shadow-sm"
+                className="min-h-[44px] px-4 py-2 text-xs font-bold text-white bg-[#2563EB] hover:bg-blue-700 rounded-xl transition-colors shadow-sm"
               >
                 {strings.expiry.applyClearanceBtn}
               </button>

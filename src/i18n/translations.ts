@@ -19,7 +19,7 @@ export const SUPPORTED_LANGUAGES: LanguageInfo[] = [
 export const translations = {
   en: {
     nav: {
-      brand: 'Store desk',
+      brand: 'StoreDesk',
       manager: 'Manager',
       myStore: 'My Store',
       productsTab: 'Products',
@@ -162,7 +162,7 @@ export const translations = {
       credit: 'Credit (Udhar / Khata)',
       completeSale: 'Complete Bill (Print)',
       expiredBlockedTitle: 'SALE BLOCKED: Product is EXPIRED',
-      expiredBlockedDesc: 'This product has expired and is quarantined. Store desk blocks expired stock from checkout.',
+      expiredBlockedDesc: 'This product has expired and is quarantined. StoreDesk strictly blocks selling expired stock.',
     },
     analytics: {
       title: "Store Sales & Profit Ledger",
@@ -221,13 +221,13 @@ export const translations = {
     settings: {
       title: 'Application Settings',
       openGuideBtn: 'Open Store Guide',
-      guideSectionTitle: 'How to Use Store desk',
+      guideSectionTitle: 'StoreDesk Guide & Features',
       guideSectionSubtitle: 'Step-by-step instructions on billing, expiry management, barcode scanning, and spreadsheets.',
       subtitle: 'Configure language, shop profile, night mode, alert rules, and data backups.',
       languageSection: 'Language / भाषा / மொழி / भाषा / ਭਾਸ਼ਾ / ဘာသာစကား',
       selectLanguagePrompt: 'Select your preferred application language:',
       displaySection: 'Display & Night Mode',
-      lightMode: 'Green + White (Day)',
+      lightMode: 'Blue + White (Day)',
       darkMode: 'Night / Dark Mode',
       soundBeeps: 'Audio Beeps (Scanner & Sales feedback)',
       soundEnabled: 'Enabled',
@@ -264,7 +264,7 @@ export const translations = {
 
   hi: {
     nav: {
-      brand: 'Store desk',
+      brand: 'StoreDesk',
       manager: 'मैनेजर',
       myStore: 'मेरी दुकान',
       productsTab: 'सामान',
@@ -407,7 +407,7 @@ export const translations = {
       credit: 'उधार / खाता (Credit)',
       completeSale: 'बिल बनाएं और प्रिंट करें',
       expiredBlockedTitle: 'बिक्री रोकी गई: सामान एक्सपायर हो चुका है!',
-      expiredBlockedDesc: 'यह सामान एक्सपायर हो चुका है। Store desk ग्राहकों की सुरक्षा के लिए एक्सपायर माल की बिक्री रोकता है।',
+      expiredBlockedDesc: 'यह सामान एक्सपायर हो चुका है और सुरक्षित रखने के लिए बंद किया गया है। StoreDesk ग्राहकों की सुरक्षा के लिए एक्सपायर माल की बिक्री रोकता है।',
     },
     analytics: {
       title: 'दुकान का हिसाब-किताब (Sales & Profit)',
@@ -450,7 +450,7 @@ export const translations = {
       netProfitSub: 'लागत काटकर दुकान की अपनी असली बचत',
       noSalesForRange: 'चुनी गई अवधि के लिए कोई बिक्री दर्ज नहीं है।',
       trendTitle: 'दैनिक बिक्री और मुनाफे का ग्राफ',
-      trendSub: 'तारीख के अनुसार दुकान की कुल बिक्री (हरा क्षेत्र) और शुद्ध मुनाफा',
+      trendSub: 'तारीख के अनुसार कुल बिक्री और शुद्ध मुनाफा',
       categoryTitle: 'कैटेगरी अनुसार बिक्री',
       categorySub: 'किस प्रकार के सामान से कितनी कमाई हुई',
       topProductsTitle: 'सबसे ज्यादा बिकने वाला सामान',
@@ -472,7 +472,7 @@ export const translations = {
       languageSection: 'भाषा चुनें (Select Language)',
       selectLanguagePrompt: 'दुकान के लिए पसंदीदा भाषा चुनें:',
       displaySection: 'डिस्प्ले और नाइट मोड',
-      lightMode: 'हरा + सफेद (Day)',
+      lightMode: 'नीला + सफेद (Day)',
       darkMode: 'नाइट / डार्क मोड',
       soundBeeps: 'स्कैनर और बिक्री बीप आवाज (Audio)',
       soundEnabled: 'चालू है',
@@ -509,7 +509,7 @@ export const translations = {
 
   ta: {
     nav: {
-      brand: 'Store desk',
+      brand: 'StoreDesk',
       manager: 'மேலாளர்',
       myStore: 'என் கடை',
       productsTab: 'பொருட்கள்',
@@ -652,7 +652,7 @@ export const translations = {
       credit: 'கடன் / பற்று (Credit)',
       completeSale: 'பில் முடித்து அச்சிடுங்கள்',
       expiredBlockedTitle: 'விற்பனை தடுக்கப்பட்டது: பொருள் காலாவதியானது!',
-      expiredBlockedDesc: 'இந்த பொருள் காலாவதியாகிவிட்டது. Store desk இதை விற்க அனுமதிக்காது.',
+      expiredBlockedDesc: 'இந்த பொருள் காலாவதியாகிவிட்டது. வாடிக்கையாளர் பாதுகாப்பிற்காக StoreDesk இதை விற்க அனுமதிக்காது.',
     },
     analytics: {
       title: 'விற்பனை மற்றும் லாப கணக்கு (Sales & Profit)',
@@ -711,13 +711,13 @@ export const translations = {
     settings: {
       title: 'கடை அமைப்புகள் (Settings)',
       openGuideBtn: 'பயன்பாட்டு கையேடு (Store Guide)',
-      guideSectionTitle: 'Store desk பயன்பாட்டு கையேடு',
+      guideSectionTitle: 'StoreDesk வழிகாட்டி மற்றும் அம்சங்கள்',
       guideSectionSubtitle: 'பில்லிங், காலாவதி கட்டுப்பாடு, பார்கோடு ஸ்கேனர் மற்றும் எக்செல் தாள்கள் பற்றிய எளிய விளக்கம்.',
       subtitle: 'மொழி, கடை விவரங்கள், இரவு பயன்முறை மற்றும் காப்புப்பிரதி.',
       languageSection: 'மொழியைத் தேர்ந்தெடுக்கவும் (Language)',
       selectLanguagePrompt: 'கடைக்கான விருப்ப மொழியைத் தேர்வுசெய்யவும்:',
       displaySection: 'திரை மற்றும் இரவு பயன்முறை',
-      lightMode: 'பச்சை + வெள்ளை (Day)',
+      lightMode: 'நீலம் + வெள்ளை (Day)',
       darkMode: 'இரவு / டார்க் மோடு',
       soundBeeps: 'ஸ்கேனர் மற்றும் விற்பனை ஒலி (Audio)',
       soundEnabled: 'செயலில் உள்ளது',
@@ -754,7 +754,7 @@ export const translations = {
 
   mr: {
     nav: {
-      brand: 'Store desk',
+      brand: 'StoreDesk',
       manager: 'व्यवस्थापक',
       myStore: 'माझे दुकान',
       productsTab: 'सामान',
@@ -897,7 +897,7 @@ export const translations = {
       credit: 'उधारी / खाते (Credit)',
       completeSale: 'बिल बनवा आणि प्रिंट करा',
       expiredBlockedTitle: 'विक्री थांबवली: वस्तूची मुदत संपली आहे!',
-      expiredBlockedDesc: 'ही वस्तू एक्सपायर झाली आहे. Store desk ग्राहकांच्या सुरक्षेसाठी एक्सपायर माल विकू देत नाही.',
+      expiredBlockedDesc: 'ही वस्तू एक्सपायर झाली आहे. StoreDesk ग्राहकांच्या सुरक्षेसाठी एक्सपायर माल विकू देत नाही.',
     },
     analytics: {
       title: 'विक्री आणि नफा खातेवही (Sales & Profit)',
@@ -962,7 +962,7 @@ export const translations = {
       languageSection: 'भाषा निवडा (Language)',
       selectLanguagePrompt: 'दुकानासाठी पसंतीची भाषा निवडा:',
       displaySection: 'डिस्प्ले आणि नाईट मोड',
-      lightMode: 'हिरवा + पांढरा (Day)',
+      lightMode: 'निळा + पांढरा (Day)',
       darkMode: 'नाईट / डार्क मोड',
       soundBeeps: 'स्कॅनर आणि विक्री आवाज (Audio)',
       soundEnabled: 'सुरू आहे',
@@ -999,7 +999,7 @@ export const translations = {
 
   pa: {
     nav: {
-      brand: 'Store desk',
+      brand: 'StoreDesk',
       manager: 'ਮੈਨੇਜਰ',
       myStore: 'ਮੇਰੀ ਦੁਕਾਨ',
       productsTab: 'ਸਾਮਾਨ',
@@ -1142,7 +1142,7 @@ export const translations = {
       credit: 'ਉਧਾਰ / ਖਾਤਾ (Credit)',
       completeSale: 'ਬਿਲ ਬਣਾਓ ਅਤੇ ਪ੍ਰਿੰਟ ਕਰੋ',
       expiredBlockedTitle: 'ਵਿਕਰੀ ਰੋਕੀ ਗਈ: ਸਾਮਾਨ ਐਕਸਪਾਇਰ ਹੋ ਚੁੱਕਾ ਹੈ!',
-      expiredBlockedDesc: 'ਇਹ ਸਾਮਾਨ ਐਕਸਪਾਇਰ ਹੋ ਚੁੱਕਾ ਹੈ। Store desk ਗਾਹਕਾਂ ਦੀ ਸੁਰੱਖਿਆ ਲਈ ਐਕਸਪਾਇਰ ਮਾਲ ਵੇਚਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੰਦਾ।',
+      expiredBlockedDesc: 'ਇਹ ਸਾਮਾਨ ਐਕਸਪਾਇਰ ਹੋ ਚੁੱਕਾ ਹੈ। StoreDesk ਗਾਹਕਾਂ ਦੀ ਸੁਰੱਖਿਆ ਲਈ ਐਕਸਪਾਇਰ ਮਾਲ ਵੇਚਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੰਦਾ।',
     },
     analytics: {
       title: 'ਵਿਕਰੀ ਅਤੇ ਮੁਨਾਫਾ ਵਹੀ-ਖਾਤਾ (Sales & Profit)',
@@ -1207,7 +1207,7 @@ export const translations = {
       languageSection: 'ਭਾਸ਼ਾ ਚੁਣੋ (Language)',
       selectLanguagePrompt: 'ਦੁਕਾਨ ਲਈ ਆਪਣੀ ਪਸੰਦੀਦਾ ਭਾਸ਼ਾ ਚੁਣੋ:',
       displaySection: 'ਡਿਸਪਲੇਅ ਅਤੇ ਨਾਈਟ ਮੋਡ',
-      lightMode: 'ਹਰਾ + ਚਿੱਟਾ (Day)',
+      lightMode: 'ਨੀਲਾ + ਚਿੱਟਾ (Day)',
       darkMode: 'ਨਾਈਟ / ਡਾਰਕ ਮੋਡ',
       soundBeeps: 'ਸਕੈਨਰ ਅਤੇ ਵਿਕਰੀ ਬੀਪ ਆਵਾਜ਼ (Audio)',
       soundEnabled: 'ਚਾਲੂ ਹੈ',
@@ -1244,7 +1244,7 @@ export const translations = {
 
   my: {
     nav: {
-      brand: 'Store desk',
+      brand: 'StoreDesk',
       manager: 'မန်နေဂျာ',
       myStore: 'ကျွန်ုပ်ဆိုင်',
       productsTab: 'ပစ္စည်းများ',
@@ -1387,7 +1387,7 @@ export const translations = {
       credit: 'အကြွေးစာရင်း (Credit)',
       completeSale: 'ဘေလ်ထုတ်ပြီး အရောင်းသိမ်းပါ',
       expiredBlockedTitle: 'အရောင်းပိတ်ပင်ထားသည်: သက်တမ်းကုန်ပစ္စည်း ဖြစ်သည်!',
-      expiredBlockedDesc: 'ဤကုန်ပစ္စည်းသည် သက်တမ်းကုန်ဆုံးနေပါသည်။ Store desk မှ ရောင်းချခွင့် ပိတ်ပင်ထားပါသည်။',
+      expiredBlockedDesc: 'ဤကုန်ပစ္စည်းသည် သက်တမ်းကုန်ဆုံးနေပါသည်။ ဝယ်ယူသူများ၏ လုံခြုံရေးအတွက် StoreDesk မှ ရောင်းချခွင့် ပိတ်ပင်ထားပါသည်။',
     },
     analytics: {
       title: 'အရောင်းနှင့် အမြတ်စာရင်း (Sales & Profit)',
@@ -1446,13 +1446,13 @@ export const translations = {
     settings: {
       title: 'ဆိုင် ဆက်တင်များ (Settings)',
       openGuideBtn: 'လမ်းညွှန်စာအုပ် ဖွင့်ပါ (User Guide)',
-      guideSectionTitle: 'Store desk အသုံးပြုပုံနှင့် လုပ်ဆောင်ချက်များ',
+      guideSectionTitle: 'StoreDesk အသုံးပြုပုံနှင့် လုပ်ဆောင်ချက်များ',
       guideSectionSubtitle: 'ဘေလ်ထုတ်ခြင်း၊ သက်တမ်းကုန်ကာကွယ်ခြင်း၊ ဘားကုဒ်စကင်နာနှင့် စာရင်းဇယား အသုံးပြုပုံများ။',
       subtitle: 'ဘာသာစကား၊ ဆိုင်အမည်၊ အမှောင်မုဒ်၊ သတိပေးချက်များနှင့် ဒေတာသိမ်းဆည်းမှု။',
       languageSection: 'ဘာသာစကား ရွေးချယ်ပါ (Select Language)',
       selectLanguagePrompt: 'အသုံးပြုလိုသော ဘာသာစကားကို ရွေးချယ်ပါ:',
       displaySection: 'မျက်နှာပြင်နှင့် အမှောင်မုဒ်',
-      lightMode: 'အစိမ်း + အဖြူ (နေ့)',
+      lightMode: 'အပြာ + အဖြူ (နေ့)',
       darkMode: 'ည / အမှောင်မုဒ် (Dark Mode)',
       soundBeeps: 'ဘားကုဒ်ဖတ်သံနှင့် အရောင်းအသံ (Audio)',
       soundEnabled: 'ဖွင့်ထားသည်',

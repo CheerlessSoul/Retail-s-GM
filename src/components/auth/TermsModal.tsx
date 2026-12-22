@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   X,
+  ShieldCheck,
   Database,
   Lock,
   Server,
@@ -10,7 +11,6 @@ import {
   Download,
 } from 'lucide-react';
 import { CURRENT_TERMS_VERSION } from '../../services/cloudSyncService';
-import { StoreDeskLogo } from '../common/StoreDeskLogo';
 
 interface TermsModalProps {
   isOpen: boolean;
@@ -37,13 +37,13 @@ export const TermsModal: React.FC<TermsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="terms-modal-title"
-        className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[92dvh] flex flex-col"
+        className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[92dvh] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 p-1">
-              <StoreDeskLogo size={32} />
+            <div className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
@@ -53,7 +53,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                 Terms, Conditions &amp; Data Storage Disclosure
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Store desk • Policy Version {CURRENT_TERMS_VERSION}
+                StoreDesk • Policy Version {CURRENT_TERMS_VERSION}
               </p>
             </div>
           </div>
@@ -71,12 +71,12 @@ export const TermsModal: React.FC<TermsModalProps> = ({
         {/* Body */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
           {/* Highlighted Disclosure 1: Login Data Destination */}
-          <section className="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/80 space-y-2">
-            <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold text-xs sm:text-sm">
-              <Lock className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          <section className="p-4 rounded-2xl bg-[#EFF6FF]/70 dark:bg-[#2563EB]/10 border border-blue-200/80 dark:border-blue-800/60 space-y-2">
+            <div className="flex items-center gap-2 text-[#0F172A] dark:text-slate-100 font-bold text-xs sm:text-sm">
+              <Lock className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
               <span>1. Where Your Login &amp; Account Data Goes</span>
             </div>
-            <ul className="space-y-1.5 text-xs text-emerald-950/90 dark:text-emerald-100/90 list-disc pl-4">
+            <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc pl-4">
               <li>
                 <strong>Authentication Provider:</strong> Your sign-in and account registration are
                 handled directly by <strong>Supabase Auth</strong> at{' '}
@@ -101,7 +101,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
           {/* Highlighted Disclosure 2: Store Database Storage */}
           <section className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">
-              <Database className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <Database className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
               <span>2. Where Your Store Inventory &amp; Sales Data Is Stored</span>
             </div>
             <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
@@ -143,7 +143,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                 and billing actions performed while signed into your account.
               </li>
               <li>
-                You agree to use Store desk lawfully and ensure imported spreadsheets, barcode
+                You agree to use StoreDesk lawfully and ensure imported spreadsheets, barcode
                 entries, and product batches belong to your authorized retail business.
               </li>
               <li>
@@ -154,15 +154,15 @@ export const TermsModal: React.FC<TermsModalProps> = ({
           </section>
 
           {/* Section 4: Expiry Tracking Disclaimer */}
-          <section className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/60 space-y-1.5">
-            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-xs sm:text-sm">
-              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+          <section className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">
+              <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
               <span>4. Expiry Alerts &amp; Shelf Compliance Notice</span>
             </div>
-            <p className="text-xs text-amber-950/85 dark:text-amber-100/85">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               FEFO (First-Expire-First-Out) expiry alerts, near-expiry days remaining, clearance
               discount pricing, and automatic checkout blocking depend on accurate batch dates
-              entered by your team. Store desk is an operational assistant and does not replace
+              entered by your team. StoreDesk is an operational assistant and does not replace
               physical label inspection or legal compliance obligations for groceries, dairy, or
               medicines.
             </p>
@@ -171,12 +171,12 @@ export const TermsModal: React.FC<TermsModalProps> = ({
           {/* Section 5: AI Features & Data Ownership */}
           <section className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">
-              <Sparkles className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <Sparkles className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
               <span>5. Optional AI Tools &amp; Your Data Rights</span>
             </div>
             <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
               <li>
-                <strong>Optional AI Copilot:</strong> When you ask the in-app Retail AI assistant a
+                <strong>Optional StoreDesk AI:</strong> When you ask the in-app StoreDesk AI assistant a
                 question or use smart sheet mapping, store metric summaries are sent via HTTPS to
                 OpenRouter. Your login password is never included.
               </li>
@@ -209,7 +209,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({
                 onAccept();
                 onClose();
               }}
-              className="w-full sm:w-auto min-h-[44px] px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2 text-xs font-bold text-white bg-[#2563EB] hover:bg-blue-700 rounded-xl flex items-center justify-center gap-1.5 shadow-sm"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>I Agree &amp; Accept Terms</span>

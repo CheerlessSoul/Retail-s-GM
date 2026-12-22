@@ -40,6 +40,7 @@ import { UserGuidePage } from './components/guide/UserGuidePage';
 import { ToastContainer, ToastMessage } from './components/common/Toast';
 import { useLanguage } from './i18n/LanguageContext';
 import { RetailAiAssistant } from './components/ai/RetailAiAssistant';
+import { StoreDeskLogo } from './components/common/StoreDeskLogo';
 
 export const App: React.FC = () => {
   const { setLanguage } = useLanguage();
@@ -780,9 +781,12 @@ export const App: React.FC = () => {
 
   if (isAuthChecking) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
-        <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-bold tracking-wide">Connecting to Store desk...</p>
+      <div className="min-h-dvh flex flex-col items-center justify-center text-slate-800 dark:text-slate-100 gap-4">
+        <StoreDeskLogo size="md" showWordmark showTagline />
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <div className="w-4 h-4 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
+          <span>Connecting to StoreDesk Cloud...</span>
+        </div>
       </div>
     );
   }
@@ -809,9 +813,12 @@ export const App: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
-        <div className="w-10 h-10 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-bold tracking-wide">Loading Store desk...</p>
+      <div className="min-h-dvh flex flex-col items-center justify-center text-slate-800 dark:text-slate-100 gap-4">
+        <StoreDeskLogo size="md" showWordmark showTagline />
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <div className="w-4 h-4 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
+          <span>Loading StoreDesk...</span>
+        </div>
       </div>
     );
   }
@@ -935,7 +942,6 @@ export const App: React.FC = () => {
           products={products}
           batches={batches}
           currency={settings.currency}
-          shopName={settings.shopName}
           onProcessSale={handleProcessSale}
           autoAttemptExpiredProductId={autoAttemptExpiredProductId}
           initialBarcode={pendingScanBarcode}

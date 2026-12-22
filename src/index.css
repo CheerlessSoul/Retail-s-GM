@@ -4,15 +4,15 @@
 
 @layer base {
   :root {
-    --color-bg-primary: #eef4f0;
-    --color-bg-surface: #ffffff;
-    --color-text-primary: #09241d;
-    --color-text-secondary: #48635a;
-    --color-border: #d5e3db;
-    --brand-accent-light: #16854d;
-    --brand-accent-dark: #39c97b;
-    --color-scrollbar-track: #e6efe9;
-    --color-scrollbar-thumb: #b9cec2;
+    --color-bg-primary: #F8FAFC;
+    --color-bg-surface: #FFFFFF;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #64748B;
+    --color-border: #E2E8F0;
+    --brand-accent-light: #2563EB;
+    --brand-accent-dark: #60A5FA;
+    --color-scrollbar-track: #F1F5F9;
+    --color-scrollbar-thumb: #CBD5E1;
 
     color-scheme: light;
     accent-color: var(--brand-accent-light);
@@ -21,13 +21,13 @@
   }
 
   html.dark {
-    --color-bg-primary: #071512;
-    --color-bg-surface: #0e201b;
-    --color-text-primary: #ebf7f0;
-    --color-text-secondary: #92b3a6;
-    --color-border: #1b3830;
-    --color-scrollbar-track: #0b1c17;
-    --color-scrollbar-thumb: #20443a;
+    --color-bg-primary: #0B1120;
+    --color-bg-surface: #111A2E;
+    --color-text-primary: #F8FAFC;
+    --color-text-secondary: #94A3B8;
+    --color-border: #1E293B;
+    --color-scrollbar-track: #0F172A;
+    --color-scrollbar-thumb: #334155;
 
     color-scheme: dark;
     accent-color: var(--brand-accent-dark);
@@ -35,9 +35,10 @@
 
   body {
     background-color: var(--color-bg-primary);
+    /* Dark-to-light textured ambient surface */
     background-image:
-      radial-gradient(rgba(11, 66, 54, 0.055) 1px, transparent 1px),
-      linear-gradient(180deg, #d7e7de 0%, #eaf2ed 210px, #f5faf7 560px, #f9fcfa 100%);
+      radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(15, 23, 42, 0.06) 0%, rgba(239, 246, 255, 0.55) 38%, #F8FAFC 100%);
     background-size: 20px 20px, 100% 100%;
     background-attachment: fixed;
     color: var(--color-text-primary);
@@ -48,10 +49,11 @@
   }
 
   html.dark body {
-    background-color: #071512;
+    background-color: #070C17;
+    /* Deep Navy dark-to-light slate textured surface */
     background-image:
-      radial-gradient(rgba(57, 201, 123, 0.065) 1px, transparent 1px),
-      linear-gradient(180deg, #041310 0%, #071914 220px, #0b221c 620px, #0e2a23 100%);
+      radial-gradient(rgba(96, 165, 250, 0.075) 1px, transparent 1px),
+      linear-gradient(180deg, #090E1B 0%, #0F172A 46%, #13203B 100%);
     background-size: 20px 20px, 100% 100%;
     background-attachment: fixed;
   }
@@ -75,31 +77,32 @@
 }
 
 @layer components {
-  /* Crisp Real-App Card Surface with subtle frosted backdrop */
+  /* Crisp StoreDesk Textured Workspace Surface */
+  .bg-textured-canvas {
+    background-color: transparent;
+  }
+
+  /* StoreDesk Brand Gradient Surface (Deep Navy -> Primary Blue) */
+  .bg-storedesk-gradient {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 48%, #2563EB 100%);
+  }
+
+  /* Crisp Clean Card Surface */
   .app-card {
-    @apply bg-white/95 dark:bg-[#0e201b]/95 backdrop-blur-xs border border-[#d6e4dc] dark:border-[#1c3830] rounded-2xl shadow-xs transition-colors;
+    @apply bg-white/95 dark:bg-[#111A2E]/95 border border-[#E2E8F0] dark:border-slate-800/90 rounded-2xl shadow-sm transition-colors backdrop-blur-[2px];
   }
 
   .app-card-interactive {
-    @apply app-card hover:border-brand-300 dark:hover:border-brand-700 active:scale-[0.99] transition-all duration-150;
+    @apply app-card hover:border-brand-300 dark:hover:border-brand-700/70 active:scale-[0.99] transition-all duration-150;
   }
 
-  /* Subtle dark-to-light textured structural shell gradient */
-  .textured-dark-chrome {
-    background-color: #09352b;
-    background-image:
-      radial-gradient(rgba(122, 226, 169, 0.08) 1px, transparent 1px),
-      linear-gradient(180deg, #06251e 0%, #0b4236 48%, #105545 100%);
-    background-size: 16px 16px, 100% 100%;
-  }
-
-  /* Tactile Buttons - kept compatible with utility class names across files */
+  /* Compatible utility card classes */
   .card-3d {
-    @apply bg-white/95 dark:bg-[#0e201b]/95 border border-[#d6e4dc] dark:border-[#1c3830] rounded-2xl shadow-xs transition-all duration-150;
+    @apply app-card;
   }
 
   .card-3d-hover {
-    @apply card-3d hover:border-brand-300 dark:hover:border-brand-700 hover:shadow-md active:scale-[0.99];
+    @apply app-card-interactive hover:shadow-md;
   }
 
   .btn-3d-brand {
@@ -114,7 +117,7 @@
     @apply inline-flex items-center font-bold;
   }
 
-  /* Tabular numerals for prices, stock, totals, percentages */
+  /* Tabular numerals */
   .num-tabular {
     font-variant-numeric: tabular-nums;
   }
@@ -149,16 +152,16 @@
 
   /* Thermal Paper POS Receipt */
   .receipt-paper {
-    background: #ffffff;
-    color: #0f172a;
+    background: #FFFFFF;
+    color: #0F172A;
     position: relative;
     box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
-    border-left: 1px dashed #cbd5e1;
-    border-right: 1px dashed #cbd5e1;
+    border-left: 1px dashed #CBD5E1;
+    border-right: 1px dashed #CBD5E1;
   }
   .dark .receipt-paper {
-    background: #ffffff;
-    color: #0f172a;
+    background: #FFFFFF;
+    color: #0F172A;
   }
 }
 
@@ -184,30 +187,22 @@
   }
 }
 
-/* Thermal POS Receipt Printing */
+/* Clean POS Receipt Printing */
 @media print {
   body * {
     visibility: hidden;
   }
-  #printable-receipt, #printable-receipt * {
+  #pos-printable-receipt,
+  #pos-printable-receipt * {
     visibility: visible;
   }
-  #printable-receipt {
+  #pos-printable-receipt {
     position: absolute;
     left: 0;
     top: 0;
-    width: 78mm;
-    max-width: 100%;
-    margin: 0 auto;
+    width: 80mm;
     padding: 8px;
-    background: #ffffff !important;
-    color: #000000 !important;
-    border: none !important;
     box-shadow: none !important;
-    font-size: 11px;
-    line-height: 1.4;
-  }
-  #printable-receipt .no-print {
-    display: none !important;
+    border: none !important;
   }
 }

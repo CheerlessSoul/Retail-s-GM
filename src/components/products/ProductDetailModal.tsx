@@ -141,12 +141,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[92dvh] flex flex-col"
+        className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[92dvh] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
               <Tag className="w-4.5 h-4.5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -305,7 +305,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </div>
               <div className="p-3.5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
                 <span className="text-[11px] text-slate-500 block">Selling Price</span>
-                <span className="text-lg font-extrabold text-brand-700 dark:text-emerald-400 num-tabular">
+                <span className="text-lg font-extrabold text-[#2563EB] dark:text-[#60A5FA] num-tabular">
                   {currency}{product.sellingPrice.toFixed(0)}
                 </span>
               </div>
@@ -322,7 +322,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-brand-600 dark:text-emerald-400" aria-hidden="true" />
+                <Layers className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
                 <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   Batches &amp; Expiry ({batches.length})
                 </h3>
@@ -330,7 +330,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddBatch(!showAddBatch)}
-                className="min-h-[38px] px-3 py-1.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1"
+                className="min-h-[38px] px-3 py-1.5 text-xs font-bold text-white bg-[#2563EB] hover:bg-blue-700 rounded-xl flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Add Batch</span>
@@ -340,9 +340,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             {showAddBatch && (
               <form
                 onSubmit={handleAddNewBatch}
-                className="p-4 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl space-y-3"
+                className="p-4 bg-[#EFF6FF]/60 dark:bg-[#2563EB]/10 border border-blue-200 dark:border-blue-800/60 rounded-2xl space-y-3"
               >
-                <h4 className="text-xs font-bold text-brand-800 dark:text-emerald-300">
+                <h4 className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">
                   Restock New Batch
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -435,15 +435,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       </div>
                     </div>
                     {isExpired ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700">
                         Expired
                       </span>
                     ) : isUrgent ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700">
                         {days}d left
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         {days}d left
                       </span>
                     )}
@@ -487,9 +487,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           {isExpired ? (
                             <span className="font-bold text-red-600">Expired ({Math.abs(days)}d)</span>
                           ) : isUrgent ? (
-                            <span className="font-bold text-orange-600">{days}d left</span>
+                            <span className="font-bold text-amber-600">{days}d left</span>
                           ) : isUpcoming ? (
-                            <span className="font-semibold text-amber-600">{days}d left</span>
+                            <span className="font-semibold text-[#2563EB]">{days}d left</span>
                           ) : (
                             <span className="text-slate-600 dark:text-slate-400">{days}d left</span>
                           )}
@@ -497,16 +497,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         <td className="px-3 py-2.5 font-bold num-tabular">{batch.quantity}</td>
                         <td className="px-3 py-2.5">
                           {isExpired ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700">
                               Expired
                             </span>
                           ) : isUrgent ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700">
                               Urgent
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">
-                              Safe
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              OK
                             </span>
                           )}
                         </td>

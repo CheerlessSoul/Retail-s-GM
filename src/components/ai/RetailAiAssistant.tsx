@@ -55,8 +55,8 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
     if (messages.length === 0) {
       const welcomeText =
         language === 'hi'
-          ? `नमस्ते! मैं **${settings.shopName || 'Store desk'} AI** हूँ। बिक्री, मुनाफा, एक्सपायरी या स्टॉक पूछें।`
-          : `**${settings.shopName || 'Store desk'} AI** — Ask about sales, profit, expiry, or stock.`;
+          ? `नमस्ते! मैं **StoreDesk AI** हूँ।\n\nआज की बिक्री, मुनाफे, एक्सपायरी या स्टॉक के बारे में पूछें।`
+          : `Hi! I'm **StoreDesk AI** for **${settings.shopName || 'your store'}**.\n\nAsk about sales, profits, expiries, or low stock.`;
 
       setMessages([
         {
@@ -153,40 +153,38 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
         ];
 
   const getActionLabel = (tag: string) => {
+    const unifiedBlue =
+      'text-[#2563EB] bg-[#EFF6FF] border-blue-200/80 dark:bg-[#2563EB]/15 dark:border-blue-800/60 dark:text-[#60A5FA]';
     switch (tag) {
       case 'expiry':
         return {
           label: language === 'hi' ? 'एक्सपायरी देखें' : 'View Expiry Control',
           icon: Hourglass,
-          color:
-            'text-brand-800 bg-brand-50 border-brand-200 dark:bg-brand-950/60 dark:border-brand-800 dark:text-brand-300',
+          color: unifiedBlue,
         };
       case 'inventory':
         return {
           label: language === 'hi' ? 'कम स्टॉक देखें' : 'View Low Stock',
           icon: Boxes,
-          color:
-            'text-brand-800 bg-brand-50 border-brand-200 dark:bg-brand-950/60 dark:border-brand-800 dark:text-brand-300',
+          color: unifiedBlue,
         };
       case 'analytics':
         return {
           label: language === 'hi' ? 'बिक्री चार्ट देखें' : 'View Profit Analytics',
           icon: TrendingUp,
-          color:
-            'text-emerald-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300',
+          color: unifiedBlue,
         };
       case 'pos':
         return {
           label: language === 'hi' ? 'बिल काउंटर खोलें' : 'Open Billing Counter',
           icon: ShoppingBag,
-          color:
-            'text-brand-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300',
+          color: unifiedBlue,
         };
       default:
         return {
           label: 'Open Screen',
           icon: ArrowRight,
-          color: 'text-slate-700 bg-slate-50 border-slate-200',
+          color: 'text-slate-700 bg-slate-50 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
         };
     }
   };
@@ -198,13 +196,13 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Ask Retail AI Copilot"
-          title="Ask Retail AI Copilot"
-          className="fixed bottom-[76px] right-4 lg:bottom-6 lg:right-6 z-40 w-12 h-12 sm:w-auto sm:h-11 sm:px-4 rounded-full textured-dark-chrome hover:brightness-110 text-white shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 ring-2 ring-white/90 dark:ring-[#0b231d]"
+          aria-label="Ask StoreDesk AI"
+          title="Ask StoreDesk AI"
+          className="fixed bottom-[76px] right-4 lg:bottom-6 lg:right-6 z-40 w-12 h-12 sm:w-auto sm:h-11 sm:px-4 rounded-full bg-gradient-to-r from-[#0F172A] to-[#2563EB] hover:opacity-95 text-white shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 ring-2 ring-white dark:ring-[#111A2E]"
         >
           <div className="relative">
             <Bot className="w-5 h-5" aria-hidden="true" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#60A5FA] animate-pulse" />
           </div>
           <span className="hidden sm:inline font-bold text-xs tracking-tight">Ask AI</span>
         </button>
@@ -212,18 +210,21 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
 
       {/* Responsive Chat Window (Full screen on mobile, docked bottom-right card on sm+) */}
       {isOpen && (
-        <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-dvh sm:h-[580px] sm:max-h-[84dvh] bg-white dark:bg-[#131b24] sm:border border-slate-200 dark:border-slate-800 sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden modal-backdrop">
+        <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-dvh sm:h-[580px] sm:max-h-[84dvh] bg-white dark:bg-[#111A2E] sm:border border-slate-200 dark:border-slate-800 sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden modal-backdrop">
           {/* Header */}
-          <div className="px-4 py-3 textured-dark-chrome text-white flex items-center justify-between shrink-0 pt-safe">
+          <div className="px-4 py-3 bg-storedesk-gradient text-white flex items-center justify-between shrink-0 pt-safe">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
                 <Bot className="w-4.5 h-4.5 text-white" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-sm leading-none">Store desk AI</h3>
+                  <h3 className="font-bold text-sm leading-none">StoreDesk AI</h3>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-white/15 text-blue-100 border border-white/20">
+                    Live
+                  </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                <p className="text-[11px] text-blue-100/80 mt-0.5 truncate">
                   {settings.shopName || 'Store Assistant'}
                 </p>
               </div>
@@ -250,7 +251,7 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-[#0b1117]/60 text-xs">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-[#0B1120]/70 text-xs">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -259,8 +260,8 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap shadow-xs ${
                     msg.role === 'user'
-                      ? 'bg-brand-600 text-white rounded-br-sm'
-                      : 'bg-white dark:bg-[#131b24] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-bl-sm'
+                      ? 'bg-[#2563EB] text-white rounded-br-sm'
+                      : 'bg-white dark:bg-[#111A2E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-bl-sm'
                   }`}
                 >
                   {msg.content}
@@ -296,8 +297,8 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
             ))}
 
             {isThinking && (
-              <div className="flex items-center gap-2 text-slate-500 bg-white dark:bg-[#131b24] px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 w-fit">
-                <Sparkles className="w-4 h-4 text-brand-600 animate-spin" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-slate-500 bg-white dark:bg-[#111A2E] px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 w-fit">
+                <Sparkles className="w-4 h-4 text-[#2563EB] animate-spin" aria-hidden="true" />
                 <span className="text-xs font-medium">Checking live store records...</span>
               </div>
             )}
@@ -306,14 +307,14 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
           </div>
 
           {/* Suggestions */}
-          <div className="px-3 py-2 bg-white dark:bg-[#131b24] border-t border-slate-100 dark:border-slate-800 overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
+          <div className="px-3 py-2 bg-white dark:bg-[#111A2E] border-t border-slate-100 dark:border-slate-800 overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
             {suggestedQuestions.map((q, idx) => (
               <button
                 key={`sugg_${idx}`}
                 type="button"
                 disabled={isThinking}
                 onClick={() => handleSendMessage(q)}
-                className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium whitespace-nowrap border border-slate-200 dark:border-slate-700 shrink-0"
+                className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium whitespace-nowrap border border-slate-200 dark:border-slate-700 shrink-0 transition-colors"
               >
                 {q}
               </button>
@@ -326,7 +327,7 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-3 bg-white dark:bg-[#131b24] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0 pb-safe"
+            className="p-3 bg-white dark:bg-[#111A2E] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0 pb-safe"
           >
             <input
               type="text"
@@ -337,13 +338,13 @@ export const RetailAiAssistant: React.FC<RetailAiAssistantProps> = ({
                   ? 'बिक्री, मुनाफा या स्टॉक के बारे में पूछें...'
                   : 'Ask about sales, stock, expiries...'
               }
-              className="flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
             <button
               type="submit"
               aria-label="Send message"
               disabled={!inputQuery.trim() || isThinking}
-              className="w-11 h-11 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-xl flex items-center justify-center shrink-0"
+              className="w-11 h-11 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl flex items-center justify-center shrink-0 transition-colors"
             >
               <Send className="w-4.5 h-4.5" aria-hidden="true" />
             </button>

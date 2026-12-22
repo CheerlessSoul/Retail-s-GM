@@ -134,11 +134,11 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 max-h-[92dvh] flex flex-col"
+        className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 max-h-[92dvh] flex flex-col"
       >
         <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/50">
           <div className="flex items-center gap-2 min-w-0">
-            <Camera className="w-5 h-5 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <Camera className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
             <h3 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base truncate">
               {title}
             </h3>
@@ -162,7 +162,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
 
             {!isScanning && !cameraError && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-900/80">
-                <RefreshCw className="w-8 h-8 animate-spin text-emerald-400 mb-2" aria-hidden="true" />
+                <RefreshCw className="w-8 h-8 animate-spin text-[#60A5FA] mb-2" aria-hidden="true" />
                 <p className="text-xs text-slate-300">Starting camera...</p>
               </div>
             )}
@@ -193,7 +193,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
             <button
               type="submit"
               disabled={!manualCode.trim()}
-              className="min-h-[44px] px-4 py-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold shrink-0"
+              className="min-h-[44px] px-4 py-2 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold shrink-0"
             >
               Use Code
             </button>
@@ -218,7 +218,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
                     stopScanner();
                     onScanSuccess(item.code);
                   }}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition-colors"
                 >
                   {item.name}
                 </button>

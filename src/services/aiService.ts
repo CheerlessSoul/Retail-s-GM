@@ -176,7 +176,7 @@ export async function askRetailAi(
   const apiKey = (customKey && customKey.trim()) || getStoredApiKey();
   const langName = LANGUAGE_NAMES[language] || 'English';
 
-  const systemPrompt = `You are "Retail AI Copilot", an expert retail grocery and kirana store manager assistant for "${snapshot.shopName}".
+  const systemPrompt = `You are "StoreDesk AI", an expert retail store manager assistant for "${snapshot.shopName}".
 Your job is to help the shopkeeper track store performance, monitor stock expiries, manage inventory, and optimize daily profits.
 
 CURRENT STORE SNAPSHOT (Real Live Data):
@@ -213,7 +213,7 @@ RULES:
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'HTTP-Referer': 'https://retails-gm.vercel.app',
-        'X-Title': 'Store desk Copilot',
+        'X-Title': 'StoreDesk AI',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -335,7 +335,7 @@ export async function generateSmartAnalyticsInsights(
   currency: string,
   language: SupportedLanguage = 'en'
 ): Promise<Array<{ title: string; desc: string; type: 'profit' | 'expiry' | 'stock' | 'growth' }>> {
-  const snapshot = buildStoreSnapshot(products, batches, sales, { currency, shopName: 'Store desk' } as any);
+  const snapshot = buildStoreSnapshot(products, batches, sales, { currency, shopName: 'StoreDesk' } as any);
   const apiKey = getStoredApiKey();
 
   const prompt = `Based on this store data:
@@ -358,7 +358,7 @@ Language: ${LANGUAGE_NAMES[language] || 'English'}. Return ONLY valid JSON.`;
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'HTTP-Referer': 'https://retails-gm.vercel.app',
-        'X-Title': 'Store desk Advisor',
+        'X-Title': 'StoreDesk Insights',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

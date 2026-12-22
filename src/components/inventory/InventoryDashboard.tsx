@@ -154,7 +154,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
   const handleShareWholesalerPo = () => {
     if (lowStockProducts.length === 0) return;
     const lines = [
-      `*WHOLESALE REORDER LIST - STORE DESK*`,
+      `*WHOLESALE REORDER LIST - STOREDESK*`,
       `Date: ${new Date().toLocaleDateString()}`,
       `--------------------------------`,
       ...lowStockProducts.map((p, idx) => {
@@ -163,7 +163,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       }),
       `--------------------------------`,
       `Total items to supply: ${lowStockProducts.length}`,
-      `Generated via Store desk`,
+      `Generated via StoreDesk`,
     ];
     const text = encodeURIComponent(lines.join('\n'));
     window.open(`https://wa.me/?text=${text}`, '_blank');
@@ -188,7 +188,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `store-desk-stock-audit-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `storedesk-stock-audit-${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } else {
@@ -211,7 +211,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `store-desk-inventory-report-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `storedesk-inventory-report-${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -221,47 +221,47 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
     <div className="space-y-4 sm:space-y-5">
       {/* Header */}
       <div>
-        <h1 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+        <h1 className="font-display text-lg sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 tracking-tight">
           {strings.inventory.title}
         </h1>
       </div>
 
-      {/* KPI Metric Cards */}
+      {/* Unified Clean KPI Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div className="app-card p-3.5 sm:p-4">
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
             {strings.inventory.cardTotalStock}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {totalUnits}{' '}
             <span className="text-xs font-medium text-slate-500">{strings.inventory.unitsLabel}</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-            {strings.inventory.cardTotalStockSub.replace('{count}', String(totalSkus))}
+            {totalSkus} items
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => setActiveTab('low_stock')}
-          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all ${
+          className={`app-card p-3.5 sm:p-4 text-left transition-all ${
             activeTab === 'low_stock'
-              ? 'app-card border-brand-600 ring-2 ring-brand-600/20'
-              : 'app-card hover:border-brand-300'
+              ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#EFF6FF]/60 dark:bg-brand-950/35'
+              : 'hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider truncate">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
               {strings.inventory.cardLowStock}
             </span>
             <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {lowStockProducts.length}{' '}
             <span className="text-xs font-medium text-slate-500">{strings.common.items}</span>
           </div>
-          <div className="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5 truncate">
-            {strings.inventory.cardLowStockSub.replace('{count}', String(outOfStockProducts.length))}
+          <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 truncate">
+            {outOfStockProducts.length} out of stock
           </div>
         </button>
 
@@ -269,46 +269,42 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
             {strings.inventory.cardCostValue}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 mt-1 num-tabular">
             {currency}{totalCostValuation.toFixed(0)}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-            {strings.inventory.cardCostValueSub}
+            Stock cost
           </div>
         </div>
 
         <div className="app-card p-3.5 sm:p-4">
-          <span className="text-[10px] sm:text-[11px] font-bold text-brand-700 dark:text-emerald-400 uppercase tracking-wider block truncate">
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
             {strings.inventory.cardRetailValue}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-brand-600 dark:text-emerald-400 mt-1 num-tabular">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#2563EB] dark:text-[#60A5FA] mt-1 num-tabular">
             {currency}{totalRetailValuation.toFixed(0)}
           </div>
-          <div className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5 truncate num-tabular">
-            {strings.inventory.cardExpectedProfit
-              .replace('{currency}', currency)
-              .replace('{amount}', (totalRetailValuation - totalCostValuation).toFixed(0))}
+          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 truncate num-tabular">
+            +{currency}{(totalRetailValuation - totalCostValuation).toFixed(0)} margin
           </div>
         </div>
       </div>
 
       {/* Low Stock Wholesaler WhatsApp Quick Reorder Strip */}
       {lowStockProducts.length > 0 && (
-        <div className="app-card p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+        <div className="app-card px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-100">
-                {lowStockProducts.length} item{lowStockProducts.length > 1 ? 's' : ''} below minimum shelf stock
-              </h3>
+            <div className="text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-slate-100 truncate">
+              {lowStockProducts.length} item{lowStockProducts.length > 1 ? 's' : ''} low on stock
             </div>
           </div>
           <button
             type="button"
             onClick={handleShareWholesalerPo}
-            className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs shrink-0"
+            className="w-full sm:w-auto min-h-[38px] px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs shrink-0"
           >
             <Send className="w-3.5 h-3.5" aria-hidden="true" />
             <span>WhatsApp Order List</span>
@@ -353,7 +349,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
           </button>
         </div>
 
-        {/* Single-Row Scrollable Segment Tabs */}
+        {/* Unified Single-Row Segment Tabs */}
         <div
           role="tablist"
           aria-label="Inventory Sections"
@@ -366,7 +362,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
             onClick={() => setActiveTab('inventory')}
             className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap shrink-0 min-h-[38px] flex items-center gap-1.5 transition-colors ${
               activeTab === 'inventory'
-                ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-xs'
+                ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -381,7 +377,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
             onClick={() => setActiveTab('low_stock')}
             className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap shrink-0 min-h-[38px] flex items-center gap-1.5 transition-colors ${
               activeTab === 'low_stock'
-                ? 'bg-amber-600 text-white shadow-xs'
+                ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -398,7 +394,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
             onClick={() => setActiveTab('history')}
             className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap shrink-0 min-h-[38px] flex items-center gap-1.5 transition-colors ${
               activeTab === 'history'
-                ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-xs'
+                ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -450,12 +446,12 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         item.type === 'restock'
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          ? 'bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-950/60 dark:text-[#60A5FA]'
                           : item.type === 'sale'
-                          ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : item.type === 'damaged'
-                          ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                          ? 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
                       {item.type}
@@ -483,9 +479,6 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                 {(strings.inventory as any).historyTitle || 'Audit History Log'} ({filteredHistory.length})
               </h3>
-              <span className="text-xs text-slate-500">
-                {(strings.inventory as any).historySubtitle || 'Every restock, sale, and adjustment is recorded'}
-              </span>
             </div>
             <div tabIndex={0} role="region" aria-label="Stock Audit History Table" className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -519,12 +512,12 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               item.type === 'restock'
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                ? 'bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-950/60 dark:text-[#60A5FA]'
                                 : item.type === 'sale'
-                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                 : item.type === 'damaged'
-                                ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                ? 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                                : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                           >
                             {item.type}
@@ -578,13 +571,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
               return (
                 <div
                   key={product.id}
-                  className={`app-card p-4 space-y-3 ${
-                    isOut
-                      ? 'border-red-200 dark:border-red-900/60'
-                      : isLow
-                      ? 'border-amber-200 dark:border-amber-900/60'
-                      : ''
-                  }`}
+                  className="app-card p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -626,7 +613,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                     <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
-                          isOut ? 'bg-red-600' : isLow ? 'bg-amber-500' : 'bg-emerald-500'
+                          isOut ? 'bg-red-500' : isLow ? 'bg-amber-500' : 'bg-[#2563EB]'
                         }`}
                         style={{ width: `${Math.max(4, ratio)}%` }}
                       />
@@ -638,7 +625,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setQuickRestockProduct(product)}
-                      className="min-h-[42px] px-3 py-2 text-xs font-bold text-brand-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-center gap-1.5"
+                      className="min-h-[42px] px-3 py-2 text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#2563EB]/15 border border-blue-200/80 dark:border-blue-800/60 rounded-xl flex items-center justify-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{strings.inventory.btnRestock}</span>
@@ -686,13 +673,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                     return (
                       <tr
                         key={product.id}
-                        className={`transition-colors ${
-                          isOut
-                            ? 'bg-red-50/30 dark:bg-red-950/20'
-                            : isLow
-                            ? 'bg-amber-50/30 dark:bg-amber-950/15'
-                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                        }`}
+                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                       >
                         <td className="px-4 py-3">
                           <div className="font-bold text-slate-900 dark:text-slate-100">
@@ -739,7 +720,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => setQuickRestockProduct(product)}
-                              className="px-3 py-1.5 text-[11px] font-bold text-brand-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 rounded-lg transition-colors flex items-center gap-1"
+                              className="px-3 py-1.5 text-[11px] font-bold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#2563EB]/15 hover:bg-blue-100/80 rounded-lg transition-colors flex items-center gap-1"
                             >
                               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{strings.inventory.btnRestock}</span>
@@ -781,7 +762,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 pb-safe shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[92dvh] overflow-y-auto"
+            className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 pb-safe shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -858,7 +839,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
                       onClick={() => setAdjustmentDirection('add')}
                       className={`min-h-[42px] py-2 px-3 text-xs font-bold rounded-xl border transition-colors ${
                         adjustmentDirection === 'add'
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300'
+                          ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] border-[#2563EB]'
                           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                       }`}
                     >
@@ -924,7 +905,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#131b24] rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 pb-safe shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[92dvh] overflow-y-auto"
+            className="bg-white dark:bg-[#111A2E] rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 pb-safe shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-2">
               <div>

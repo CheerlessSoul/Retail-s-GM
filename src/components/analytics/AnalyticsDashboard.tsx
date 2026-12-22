@@ -312,7 +312,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       });
     });
 
-    const colors = ['#0B4236', '#16854D', '#22A861', '#39C97B', '#7AE2A9', '#64748B'];
+    const colors = ['#2563EB', '#0F172A', '#10B981', '#8B5CF6', '#F59E0B', '#64748B'];
     return Object.entries(catMap).map(([name, value], i) => ({
       name,
       value,
@@ -349,7 +349,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `store_desk_sales_report_${timeRange}_${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `storedesk_sales_report_${timeRange}_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -428,9 +428,9 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             <button
               type="button"
               onClick={onOpenScannerHub}
-              className="min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131b24] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50"
+              className="min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50"
             >
-              <Barcode className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <Barcode className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
               <span className="truncate">{strings.analytics.connectScanner || 'Scanner Sync'}</span>
             </button>
           )}
@@ -439,19 +439,19 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             type="button"
             onClick={handleExportSalesCsv}
             disabled={filteredSales.length === 0}
-            className="min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131b24] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <Download className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <Download className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
             <span className="truncate">{strings.analytics.exportCsv}</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Today's High-Contrast Ledger Hero Card */}
-      <div className="p-4 sm:p-5 rounded-2xl textured-dark-chrome text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* 2. Today's Summary Hero Card */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-storedesk-gradient text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <TrendingUp className="w-5 h-5 text-emerald-200" aria-hidden="true" />
+            <TrendingUp className="w-5 h-5 text-blue-100" aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -459,7 +459,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 {strings.analytics.todaySummaryTitle}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-blue-100/90 mt-1 leading-relaxed">
               {todayMetrics.revenue > 0 ? (
                 <>
                   {strings.analytics.todaySummarySales}
@@ -481,18 +481,18 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 
         <div className="grid grid-cols-2 gap-2 shrink-0">
           <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-center">
-            <div className="text-[10px] text-emerald-100 font-medium">
+            <div className="text-[10px] text-blue-100 font-medium">
               {strings.analytics.todaySalesPill}
             </div>
             <div className="text-sm sm:text-base font-extrabold num-tabular mt-0.5">
               {currency}{todayMetrics.revenue.toFixed(0)}
             </div>
           </div>
-          <div className="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-center shadow-xs">
-            <div className="text-[10px] font-bold opacity-80">
+          <div className="px-3.5 py-2 rounded-xl bg-white text-[#0F172A] text-center shadow-xs">
+            <div className="text-[10px] font-bold text-[#64748B]">
               {strings.analytics.todayProfitPill}
             </div>
-            <div className="text-sm sm:text-base font-extrabold num-tabular mt-0.5">
+            <div className="text-sm sm:text-base font-extrabold text-[#10B981] num-tabular mt-0.5">
               +{currency}{todayMetrics.profit.toFixed(0)}
             </div>
           </div>
@@ -507,7 +507,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardTotalSales}
               </span>
-              <DollarSign className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <DollarSign className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
             </div>
             <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
               {currency}{totalSalesRevenue.toFixed(0)}
@@ -524,20 +524,20 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         <div className="app-card p-3.5 sm:p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400 truncate">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardNetProfit}
               </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-brand-300 shrink-0 num-tabular">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFF6FF] dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] shrink-0 num-tabular">
                 {profitMarginPercent}%
               </span>
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-brand-700 dark:text-brand-400 mt-1 num-tabular">
+            <div className="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 num-tabular">
               +{currency}{totalEstimatedProfit.toFixed(0)}
             </div>
           </div>
-          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-brand-700 dark:text-brand-400 flex items-center justify-between gap-1">
-            <span className="truncate">{strings.analytics.cardNetProfitSub}</span>
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+            <span className="truncate">Margin {profitMarginPercent}%</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
           </div>
         </div>
 
@@ -547,7 +547,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardTotalBills}
               </span>
-              <Receipt className="w-4 h-4 text-brand-700 dark:text-brand-400 shrink-0" aria-hidden="true" />
+              <Receipt className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
             </div>
             <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
               {totalOrders}{' '}
@@ -570,7 +570,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {strings.analytics.cardShelfStock}
               </span>
-              <Boxes className="w-4 h-4 text-brand-700 dark:text-brand-400 shrink-0" aria-hidden="true" />
+              <Boxes className="w-4 h-4 text-[#64748B] dark:text-slate-400 shrink-0" aria-hidden="true" />
             </div>
             <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 num-tabular">
               {currency}{totalInventoryValue.toFixed(0)}
@@ -593,25 +593,25 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-              <DollarSign className="w-4 h-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
+              <DollarSign className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
               <span>{strings.analytics.breakdownTitle}</span>
             </h3>
           </div>
-          <span className="text-xs font-bold text-brand-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto num-tabular">
+          <span className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-blue-950/50 px-3 py-1 rounded-full border border-blue-200/70 dark:border-blue-800/60 self-start sm:self-auto num-tabular">
             {strings.analytics.profitMarginLabel} {profitMarginPercent}%
           </span>
         </div>
 
         {totalSalesRevenue > 0 ? (
           <div className="space-y-3">
-            {/* Clean proportion bar without cramped text inside */}
+            {/* Clean proportion bar */}
             <div className="w-full h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
               <div
-                className="bg-slate-500 dark:bg-slate-600 h-full transition-all"
+                className="bg-[#94A3B8] dark:bg-slate-600 h-full transition-all"
                 style={{ width: `${Math.max(5, Math.min(95, 100 - profitMarginPercent))}%` }}
               />
               <div
-                className="bg-brand-600 dark:bg-emerald-500 h-full transition-all"
+                className="bg-[#2563EB] dark:bg-[#60A5FA] h-full transition-all"
                 style={{ width: `${Math.max(5, Math.min(95, profitMarginPercent))}%` }}
               />
             </div>
@@ -625,19 +625,15 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 <div className="text-lg font-extrabold text-slate-800 dark:text-slate-200 mt-1 num-tabular">
                   {currency}{totalCostExpenses.toFixed(0)}
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">{strings.analytics.wholesaleCostSub}</div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-brand-50/70 dark:bg-brand-950/35 border border-brand-200/80 dark:border-brand-800">
-                <div className="flex items-center justify-between text-brand-800 dark:text-emerald-300 font-semibold">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-300 font-semibold">
                   <span>{strings.analytics.netProfitCard}</span>
-                  <span className="num-tabular font-bold">{profitMarginPercent}%</span>
+                  <span className="num-tabular font-bold text-[#2563EB] dark:text-[#60A5FA]">{profitMarginPercent}%</span>
                 </div>
-                <div className="text-lg font-extrabold text-brand-700 dark:text-emerald-400 mt-1 num-tabular">
+                <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 num-tabular">
                   +{currency}{totalEstimatedProfit.toFixed(0)}
-                </div>
-                <div className="text-[11px] text-brand-800/80 dark:text-emerald-300/80 mt-0.5">
-                  {strings.analytics.netProfitSub}
                 </div>
               </div>
             </div>
@@ -655,7 +651,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <BarChart3 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
                 <span>{strings.analytics.trendTitle}</span>
               </h3>
             </div>
@@ -666,7 +662,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 onClick={() => setChartType('composed')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
                   chartType === 'composed'
-                    ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
                 }`}
               >
@@ -677,7 +673,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 onClick={() => setChartType('area')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
                   chartType === 'area'
-                    ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-emerald-300 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-[#2563EB] dark:text-[#60A5FA] shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
                 }`}
               >
@@ -704,11 +700,11 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                   {currency}{avgOrderValue.toFixed(0)}
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-900/60">
-                <div className="text-[10px] text-emerald-800 dark:text-emerald-300 font-semibold">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
                   Profit Margin
                 </div>
-                <div className="font-extrabold text-brand-700 dark:text-emerald-400 mt-0.5 num-tabular">
+                <div className="font-extrabold text-[#2563EB] dark:text-[#60A5FA] mt-0.5 num-tabular">
                   {profitMarginPercent}%
                 </div>
               </div>
@@ -757,7 +753,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                               <span className="text-slate-400">{row.bills} bills</span>
                             </div>
                             <div className="flex justify-between gap-4">
-                              <span className="text-emerald-300">{strings.analytics.cardTotalSales}</span>
+                              <span className="text-[#60A5FA]">{strings.analytics.cardTotalSales}</span>
                               <span className="font-bold num-tabular">{currency}{row.revenue}</span>
                             </div>
                             <div className="flex justify-between gap-4">
@@ -778,14 +774,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     <Bar
                       dataKey="revenue"
                       name={strings.analytics.cardTotalSales}
-                      fill="#047857"
+                      fill="#2563EB"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={32}
                     />
                     <Bar
                       dataKey="cost"
                       name="Wholesale Cost"
-                      fill="#94a3b8"
+                      fill="#94A3B8"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={24}
                     />
@@ -806,8 +802,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                   >
                     <defs>
                       <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#047857" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#047857" stopOpacity={0.02} />
+                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0.02} />
                       </linearGradient>
                       <linearGradient id="profGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
@@ -845,7 +841,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                       type="monotone"
                       dataKey="revenue"
                       name={strings.analytics.cardTotalSales}
-                      stroke="#0B4236"
+                      stroke="#2563EB"
                       fill="url(#revGrad)"
                       strokeWidth={2.5}
                     />
@@ -853,7 +849,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                       type="monotone"
                       dataKey="profit"
                       name={strings.analytics.cardNetProfit}
-                      stroke="#22A861"
+                      stroke="#10B981"
                       fill="url(#profGrad)"
                       strokeWidth={2.5}
                     />
@@ -943,7 +939,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       <div className="app-card overflow-hidden">
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" aria-hidden="true" />
+            <Award className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
               {strings.analytics.topProductsTitle}
             </h3>
@@ -973,7 +969,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                   <div className="font-bold text-xs text-slate-900 dark:text-slate-100 num-tabular">
                     {currency}{item.revenue.toFixed(0)}
                   </div>
-                  <div className="font-bold text-[11px] text-brand-700 dark:text-brand-400 num-tabular">
+                  <div className="font-bold text-[11px] text-emerald-600 dark:text-emerald-400 num-tabular">
                     +{currency}{item.profit.toFixed(0)}
                   </div>
                 </div>
@@ -1012,7 +1008,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200 num-tabular">
                       {item.quantity} {strings.analytics.piecesUnit}
                     </td>
-                    <td className="px-4 py-3 font-bold text-brand-700 dark:text-emerald-400 num-tabular">
+                    <td className="px-4 py-3 font-bold text-[#2563EB] dark:text-[#60A5FA] num-tabular">
                       {currency}{item.revenue.toFixed(2)}
                     </td>
                     <td className="px-4 py-3 font-bold text-emerald-600 dark:text-emerald-400 num-tabular">
