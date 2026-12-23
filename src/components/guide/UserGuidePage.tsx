@@ -307,8 +307,8 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
 
   return (
     <div className="space-y-4 sm:space-y-6 max-w-5xl mx-auto">
-      {/* Header Card */}
-      <div className="app-card p-4 sm:p-6 space-y-4">
+      {/* Header */}
+      <div className="space-y-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
             <button
@@ -399,7 +399,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
         {filteredSections.map((section) => {
           const IconComp = section.icon;
           return (
-            <div key={section.id} className="app-card p-4 sm:p-6 space-y-4">
+            <div key={section.id} className="border-b border-slate-200/80 dark:border-slate-800 pb-6 space-y-4">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
                   <IconComp className="w-5 h-5" aria-hidden="true" />
@@ -471,7 +471,7 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({
         })}
 
         {filteredSections.length === 0 && (
-          <div className="app-card p-8 text-center space-y-3">
+          <div className="py-8 text-center space-y-3">
             <HelpCircle className="w-10 h-10 text-slate-400 mx-auto" aria-hidden="true" />
             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
               No matching guide topics

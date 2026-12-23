@@ -75,6 +75,7 @@ export const App: React.FC = () => {
   const activeUserIdRef = useRef<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isPosOpen, setIsPosOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSetupModalOpen, setIsSetupModalOpen] = useState(false);
@@ -836,19 +837,22 @@ export const App: React.FC = () => {
         onLoadDemoData={products.length === 0 ? handleLoadDemoData : undefined}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenScannerHub={() => setIsScannerHubOpen(true)}
-        onOpenGuide={() => setActiveTab('guide')}
         onOpenImportSheet={() => setIsImportSheetOpen(true)}
         onOpenImportSoldSheet={() => setIsImportSoldSheetOpen(true)}
         theme={settings.theme}
         onToggleTheme={handleToggleTheme}
         shopName={settings.shopName}
-        userEmail={authSession.user.email}
-        cloudSyncState={syncState}
         onSignOut={handleSignOut}
+        isSidebarOpen={isSidebarOpen}
+        onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
       />
 
       {/* Responsive Workspace Shell */}
-      <main className="flex-1 lg:pl-64 pb-24 lg:pb-10">
+      <main
+        className={`flex-1 pb-24 lg:pb-10 transition-all duration-200 ${
+          isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
           {activeTab === 'products' && products.length > 0 && (
             <StoreSafetyBanner

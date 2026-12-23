@@ -589,7 +589,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       <AiBusinessAdvisor products={products} batches={batches} sales={sales} currency={currency} />
 
       {/* 5. Wholesale Cost vs Net Profit Split */}
-      <div className="app-card p-4 sm:p-5 space-y-3.5">
+      <div className="border-t border-slate-200/80 dark:border-slate-800 pt-5 space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
@@ -646,8 +646,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       </div>
 
       {/* 6. Store Performance Graph & Category Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 app-card p-4 sm:p-5 space-y-4">
+      <div className="border-t border-slate-200/80 dark:border-slate-800 pt-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -864,7 +864,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
         </div>
 
-        <div className="app-card p-4 sm:p-5 flex flex-col justify-between space-y-3">
+        <div className="flex flex-col justify-between space-y-3 lg:border-l lg:border-slate-200/80 dark:lg:border-slate-800 lg:pl-6">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -936,8 +936,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       </div>
 
       {/* 7. Best-Selling Products (Mobile Cards + Desktop Table) */}
-      <div className="app-card overflow-hidden">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+      <div className="border-t border-slate-200/80 dark:border-slate-800 pt-5">
+        <div className="pb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Award className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">

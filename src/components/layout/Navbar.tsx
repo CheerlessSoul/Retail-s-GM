@@ -10,21 +10,17 @@ import {
   Sun,
   Sparkles,
   Barcode,
-  BookOpen,
   Menu,
   X,
   FileSpreadsheet,
   Upload,
-  Globe,
-  Cloud,
-  CloudOff,
-  RefreshCw,
   LogOut,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import type { ActiveTab } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { CloudSyncState } from '../../services/cloudSyncService';
 import { StoreDeskLogo, StoreDeskIcon } from '../common/StoreDeskLogo';
 
 interface NavbarProps {
@@ -37,15 +33,14 @@ interface NavbarProps {
   onLoadDemoData?: () => void;
   onOpenSettings: () => void;
   onOpenScannerHub?: () => void;
-  onOpenGuide?: () => void;
   onOpenImportSheet?: () => void;
   onOpenImportSoldSheet?: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   shopName: string;
-  userEmail?: string;
-  cloudSyncState?: CloudSyncState;
   onSignOut?: () => void;
+  isSidebarOpen?: boolean;
+  onToggleSidebar?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -58,21 +53,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLoadDemoData,
   onOpenSettings,
   onOpenScannerHub,
-  onOpenGuide,
   onOpenImportSheet,
   onOpenImportSoldSheet,
   theme,
   onToggleTheme,
   shopName,
-  userEmail,
-  cloudSyncState,
   onSignOut,
+  isSidebarOpen = true,
+  onToggleSidebar,
 }) => {
-  const { strings, language, setLanguage, supportedLanguages } = useLanguage();
+  const { strings } = useLanguage();
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
   const totalExpiryBadge = expiredCount + urgentExpiryCount;
-  const currentLangInfo = supportedLanguages.find((l) => l.code === language) || supportedLanguages[0];
 
   const getActiveTabTitle = () => {
     switch (activeTab) {
@@ -135,27 +128,45 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* DESKTOP FIXED LEFT NAVIGATION RAIL (lg and above)                    */}
       {/* Zero horizontal wrapping regardless of language script length        */}
       {/* ==================================================================== */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col bg-white dark:bg-[#0F172A] border-r border-[#E2E8F0] dark:border-slate-800">
-        {/* Store Brand Identity */}
+      <aside
+        className={`${
+          isSidebarOpen ? 'lg:flex' : 'hidden'
+        } hidden fixed inset-y-0 left-0 z-30 w-64 flex-col bg-white dark:bg-[#0F172A] border-r border-[#E2E8F0] dark:border-slate-800`}
+      >
+        {/* Store Brand Identity + Sidebar Close Button */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800">
-          <button
-            type="button"
-            onClick={() => onTabChange('products')}
-            className="w-full flex items-center gap-2.5 text-left p-1 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-          >
-            <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-sm shrink-0">
-              <StoreDeskIcon className="w-5.5 h-5.5" colorClass="text-white" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="font-sans font-extrabold text-sm tracking-tight leading-none truncate">
-                <span className="text-[#0F172A] dark:text-white">Store</span>
-                <span className="text-[#2563EB] dark:text-[#60A5FA]">Desk</span>
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onTabChange('products')}
+              className="flex-1 min-w-0 flex items-center gap-2.5 text-left p-1 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+            >
+              <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-sm shrink-0">
+                <StoreDeskIcon className="w-5.5 h-5.5" colorClass="text-white" />
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">
-                {shopName || strings.nav.myStore}
-              </p>
-            </div>
-          </button>
+              <div className="min-w-0 flex-1">
+                <div className="font-sans font-extrabold text-sm tracking-tight leading-none truncate">
+                  <span className="text-[#0F172A] dark:text-white">Store</span>
+                  <span className="text-[#2563EB] dark:text-[#60A5FA]">Desk</span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">
+                  {shopName || strings.nav.myStore}
+                </p>
+              </div>
+            </button>
+
+            {onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                aria-label="Close Sidebar"
+                title="Close Sidebar"
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+              >
+                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
 
           {/* Primary Billing Register Action */}
           <button
@@ -263,22 +274,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {onOpenGuide && (
-                <button
-                  type="button"
-                  onClick={onOpenGuide}
-                  aria-current={activeTab === 'guide' ? 'page' : undefined}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    activeTab === 'guide'
-                      ? 'bg-[#EFF6FF] dark:bg-brand-950/60 text-[#2563EB] dark:text-[#60A5FA]'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
-                  <span className="truncate">{strings.settings.openGuideBtn || 'User Guide'}</span>
-                </button>
-              )}
-
               {onLoadDemoData && (
                 <button
                   type="button"
@@ -318,39 +313,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Moon className="w-4 h-4" aria-hidden="true" />
               )}
             </button>
-          </div>
 
-          {/* Inline Language Pill */}
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-          >
-            <span className="flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Language</span>
-            </span>
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {currentLangInfo.flag} {currentLangInfo.nativeName}
-            </span>
-          </button>
-
-          {userEmail && onSignOut && (
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 px-1">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {userEmail}
-              </span>
+            {onSignOut && (
               <button
                 type="button"
                 onClick={onSignOut}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
+                className="p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
               >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </aside>
 
@@ -358,51 +333,29 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* DESKTOP TOP STATUS STRIP (lg and above)                              */}
       {/* Minimal, uncluttered workspace header bar                            */}
       {/* ==================================================================== */}
-      <header className="hidden lg:flex sticky top-0 z-20 lg:pl-64 h-14 bg-white/85 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-[#E2E8F0] dark:border-slate-800 px-8 items-center justify-between">
+      <header
+        className={`hidden lg:flex sticky top-0 z-20 ${
+          isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+        } h-14 bg-white/85 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-[#E2E8F0] dark:border-slate-800 px-6 items-center justify-between transition-all duration-200`}
+      >
         <div className="flex items-center gap-3 min-w-0">
+          {!isSidebarOpen && onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              aria-label="Open Sidebar"
+              title="Open Sidebar"
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+            >
+              <PanelLeftOpen className="w-4.5 h-4.5" aria-hidden="true" />
+            </button>
+          )}
           <h2 className="font-sans font-bold text-sm text-[#0F172A] dark:text-slate-100 truncate">
             {getActiveTabTitle()}
           </h2>
-          {cloudSyncState && (
-            <span
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                cloudSyncState === 'offline'
-                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300'
-                  : 'bg-[#EFF6FF] dark:bg-brand-950/40 border-blue-200/80 dark:border-blue-800/70 text-[#2563EB] dark:text-[#60A5FA]'
-              }`}
-            >
-              {cloudSyncState === 'syncing' ? (
-                <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />
-              ) : cloudSyncState === 'offline' ? (
-                <CloudOff className="w-3 h-3" aria-hidden="true" />
-              ) : (
-                <Cloud className="w-3 h-3" aria-hidden="true" />
-              )}
-              <span>
-                {cloudSyncState === 'syncing'
-                  ? 'Syncing'
-                  : cloudSyncState === 'offline'
-                  ? 'Offline Cache'
-                  : 'Synced'}
-              </span>
-            </span>
-          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <select
-            aria-label="Select App Language"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as any)}
-            className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            {supportedLanguages.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.flag} {lang.nativeName}
-              </option>
-            ))}
-          </select>
-
           <button
             type="button"
             onClick={onOpenSettings}
@@ -565,23 +518,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 )}
 
-                {onOpenGuide && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      onOpenGuide();
-                    }}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-between text-sm font-semibold"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <BookOpen className="w-4.5 h-4.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
-                      <span>{strings.settings.openGuideBtn || 'User Guide'}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 opacity-60" aria-hidden="true" />
-                  </button>
-                )}
-
                 {onLoadDemoData && (
                   <button
                     type="button"
@@ -599,53 +535,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 )}
               </div>
-
-              {/* Instant 6-Language Switcher */}
-              <div className="space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Language</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {supportedLanguages.map((lang) => {
-                    const active = language === lang.code;
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        onClick={() => setLanguage(lang.code)}
-                        className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 text-xs font-semibold transition-all ${
-                          active
-                            ? 'bg-[#EFF6FF] dark:bg-brand-950/60 border-[#2563EB] text-[#2563EB] dark:text-[#60A5FA] ring-1 ring-[#2563EB]'
-                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                        }`}
-                      >
-                        <span className="text-base shrink-0">{lang.flag}</span>
-                        <span className="truncate">{lang.nativeName}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </div>
 
             {/* Drawer Bottom Settings & Account Actions */}
             <div className="p-4 border-t border-slate-100 dark:border-slate-800 pb-safe space-y-2">
-              {userEmail && (
-                <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="truncate">{userEmail}</span>
-                  {cloudSyncState && (
-                    <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0">
-                      {cloudSyncState === 'offline'
-                        ? 'Offline'
-                        : cloudSyncState === 'syncing'
-                        ? 'Syncing'
-                        : 'Synced'}
-                    </span>
-                  )}
-                </div>
-              )}
-
               <div className={`grid ${onSignOut ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
                 <button
                   type="button"

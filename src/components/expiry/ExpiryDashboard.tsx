@@ -290,7 +290,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
       </div>
 
       {/* Filter Tabs & Search Toolbar */}
-      <div className="app-card p-3 sm:p-4 space-y-3">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search
@@ -302,7 +302,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={strings.expiry.searchPlaceholder}
-              className="w-full min-h-[44px] pl-10 pr-9 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full min-h-[44px] pl-10 pr-9 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
             {searchQuery && (
               <button
@@ -360,8 +360,8 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
         </div>
       </div>
 
-      {/* MOBILE CARD LIST (< md) — Zero Sideways Scrolling */}
-      <div className="md:hidden space-y-3">
+      {/* MOBILE LIST (< md) — Flat divided rows */}
+      <div className="md:hidden divide-y divide-slate-200/80 dark:divide-slate-800 border-t border-slate-200/80 dark:border-slate-800">
         {currentList.map((batch) => {
           const product = getProduct(batch.productId);
           if (!product) return null;
@@ -374,7 +374,7 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
           return (
             <div
               key={batch.id}
-              className="app-card p-4 space-y-3"
+              className="py-3.5 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -480,14 +480,14 @@ export const ExpiryDashboard: React.FC<ExpiryDashboardProps> = ({
         })}
 
         {currentList.length === 0 && (
-          <div className="app-card p-8 text-center text-xs text-slate-400">
+          <div className="py-8 text-center text-xs text-slate-400">
             {strings.expiry.noBatchesMatch}
           </div>
         )}
       </div>
 
       {/* DESKTOP TABLE VIEW (hidden on < md) */}
-      <div className="hidden md:block app-card overflow-hidden">
+      <div className="hidden md:block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-[#111A2E]/80 overflow-hidden">
         <div tabIndex={0} role="region" aria-label="Expiry Batches Table" className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-800">

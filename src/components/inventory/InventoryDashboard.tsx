@@ -226,9 +226,9 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
         </h1>
       </div>
 
-      {/* Unified Clean KPI Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <div className="app-card p-3.5 sm:p-4">
+      {/* Clean KPI Summary Strip (Clickable Low Stock filter remains a card button) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-center border-y border-slate-200/80 dark:border-slate-800 py-3.5">
+        <div className="px-1">
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
             {strings.inventory.cardTotalStock}
           </span>
@@ -265,7 +265,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
           </div>
         </button>
 
-        <div className="app-card p-3.5 sm:p-4">
+        <div className="px-1">
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
             {strings.inventory.cardCostValue}
           </span>
@@ -277,7 +277,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
           </div>
         </div>
 
-        <div className="app-card p-3.5 sm:p-4">
+        <div className="px-1">
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
             {strings.inventory.cardRetailValue}
           </span>
@@ -313,7 +313,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       )}
 
       {/* Navigation Tabs + Search Bar */}
-      <div className="app-card p-3 sm:p-4 space-y-3">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search
@@ -325,7 +325,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={strings.inventory.searchPlaceholder}
-              className="w-full min-h-[44px] pl-10 pr-9 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full min-h-[44px] pl-10 pr-9 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
             {searchQuery && (
               <button
@@ -407,12 +407,12 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       {/* TAB CONTENT */}
       {activeTab === 'history' ? (
         <>
-          {/* Mobile Audit History Cards */}
-          <div className="md:hidden space-y-2.5">
+          {/* Mobile Audit History List */}
+          <div className="md:hidden divide-y divide-slate-200/80 dark:divide-slate-800 border-t border-slate-200/80 dark:border-slate-800">
             {filteredHistory.map((item) => {
               const isPositive = item.quantityDelta > 0;
               return (
-                <div key={item.id} className="app-card p-3.5 space-y-2">
+                <div key={item.id} className="py-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
@@ -467,14 +467,14 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
               );
             })}
             {filteredHistory.length === 0 && (
-              <div className="app-card p-8 text-center text-xs text-slate-400">
+              <div className="py-8 text-center text-xs text-slate-400">
                 {(strings.inventory as any).historyEmpty || 'No stock history log entries recorded yet.'}
               </div>
             )}
           </div>
 
           {/* Desktop History Table */}
-          <div className="hidden md:block app-card overflow-hidden">
+          <div className="hidden md:block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-[#111A2E]/80 overflow-hidden">
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                 {(strings.inventory as any).historyTitle || 'Audit History Log'} ({filteredHistory.length})
@@ -571,7 +571,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
               return (
                 <div
                   key={product.id}
-                  className="app-card p-4 space-y-3"
+                  className="py-3.5 space-y-3 border-b border-slate-200/80 dark:border-slate-800 last:border-b-0"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -645,14 +645,14 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
             })}
 
             {filteredProducts.length === 0 && (
-              <div className="app-card p-8 text-center text-xs text-slate-400">
+              <div className="py-8 text-center text-xs text-slate-400">
                 No products found matching your filter.
               </div>
             )}
           </div>
 
           {/* DESKTOP LIVE STOCK TABLE */}
-          <div className="hidden md:block app-card overflow-hidden">
+          <div className="hidden md:block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-[#111A2E]/80 overflow-hidden">
             <div tabIndex={0} role="region" aria-label="Inventory Levels Table" className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-800">

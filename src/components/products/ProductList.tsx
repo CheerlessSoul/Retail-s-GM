@@ -242,7 +242,7 @@ export const ProductList: React.FC<ProductListProps> = ({
       </div>
 
       {/* 2. Search Bar (with inline camera scan) + View Toggle + Single-Row Category Strip */}
-      <div className="app-card p-3 sm:p-4 space-y-3">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
           {/* Search Input with embedded Barcode Scanner trigger */}
           <div className="relative flex-1 min-w-0">
@@ -255,7 +255,7 @@ export const ProductList: React.FC<ProductListProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={strings.products.searchPlaceholder}
-              className="w-full min-h-[44px] pl-10 pr-20 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full min-h-[44px] pl-10 pr-20 py-2 text-base sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
             <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
               {searchTerm && (
@@ -481,7 +481,7 @@ export const ProductList: React.FC<ProductListProps> = ({
 
           {/* Desktop Table View (hidden on mobile < md) */}
           {viewMode === 'table' && (
-            <div className="hidden md:block app-card overflow-hidden">
+            <div className="hidden md:block rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-[#111A2E]/80 overflow-hidden">
               <div
                 tabIndex={0}
                 role="region"
