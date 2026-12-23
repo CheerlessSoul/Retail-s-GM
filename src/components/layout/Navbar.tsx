@@ -71,8 +71,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const notifContainerRef = useRef<HTMLDivElement>(null);
 
-  const totalExpiryBadge = expiredCount + urgentExpiryCount;
-
   const alerts: Array<{
     id: string;
     title: string;
@@ -154,8 +152,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     label: string;
     mobLabel: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
-    badgeTone?: 'danger' | 'warn';
   }> = [
     {
       id: 'products',
@@ -168,16 +164,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       label: strings.nav.expiryTab,
       mobLabel: strings.nav.mobExpiry,
       icon: Hourglass,
-      badge: totalExpiryBadge > 0 ? totalExpiryBadge : undefined,
-      badgeTone: expiredCount > 0 ? 'danger' : 'warn',
     },
     {
       id: 'inventory',
       label: strings.nav.stockTab,
       mobLabel: strings.nav.mobStock,
       icon: Boxes,
-      badge: lowStockCount > 0 ? lowStockCount : undefined,
-      badgeTone: 'warn',
     },
     {
       id: 'analytics',
@@ -280,17 +272,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
-                    {item.badge !== undefined && (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold num-tabular shrink-0 ${
-                          item.badgeTone === 'danger'
-                            ? 'bg-red-600 text-white'
-                            : 'bg-amber-500 text-white'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
                   </button>
                 );
               })}
@@ -858,18 +839,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {isActive && (
                   <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
                 )}
-                <div className="relative">
-                  <Hourglass className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  {totalExpiryBadge > 0 && (
-                    <span
-                      className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold text-white flex items-center justify-center num-tabular ${
-                        expiredCount > 0 ? 'bg-red-600' : 'bg-amber-500'
-                      }`}
-                    >
-                      {totalExpiryBadge > 99 ? '99+' : totalExpiryBadge}
-                    </span>
-                  )}
-                </div>
+                <Hourglass className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="text-[10px] mt-1 truncate max-w-full">
                   {strings.nav.mobExpiry}
                 </span>
@@ -909,14 +879,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {isActive && (
                   <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
                 )}
-                <div className="relative">
-                  <Boxes className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  {lowStockCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-extrabold flex items-center justify-center num-tabular">
-                      {lowStockCount > 99 ? '99+' : lowStockCount}
-                    </span>
-                  )}
-                </div>
+                <Boxes className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span className="text-[10px] mt-1 truncate max-w-full">
                   {strings.nav.mobStock}
                 </span>
