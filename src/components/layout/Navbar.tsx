@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Package,
   Hourglass,
@@ -18,6 +18,10 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
+  Bell,
+  ShieldAlert,
+  AlertTriangle,
+  CheckCircle2,
 } from 'lucide-react';
 import type { ActiveTab } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -64,8 +68,69 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const { strings } = useLanguage();
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const notifContainerRef = useRef<HTMLDivElement>(null);
 
   const totalExpiryBadge = expiredCount + urgentExpiryCount;
+
+  const alerts: Array<{
+    id: string;
+    title: string;
+    actionLabel: string;
+    targetTab: ActiveTab;
+    tone: 'danger' | 'warn';
+  }> = [];
+
+  if (expiredCount > 0) {
+    alerts.push({
+      id: 'expired',
+      title: `${expiredCount} expired batch${expiredCount === 1 ? '' : 'es'} blocked from checkout`,
+      actionLabel: 'Review',
+      targetTab: 'expiry',
+      tone: 'danger',
+    });
+  }
+
+  if (urgentExpiryCount > 0) {
+    alerts.push({
+      id: 'urgent_expiry',
+      title: `${urgentExpiryCount} batch${urgentExpiryCount === 1 ? '' : 'es'} expiring in ≤ 7 days`,
+      actionLabel: 'Check',
+      targetTab: 'expiry',
+      tone: 'warn',
+    });
+  }
+
+  if (lowStockCount > 0) {
+    alerts.push({
+      id: 'low_stock',
+      title: `${lowStockCount} item${lowStockCount === 1 ? '' : 's'} low on stock`,
+      actionLabel: 'View Stock',
+      targetTab: 'inventory',
+      tone: 'warn',
+    });
+  }
+
+  useEffect(() => {
+    if (!isNotificationsOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsNotificationsOpen(false);
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        notifContainerRef.current &&
+        !notifContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsNotificationsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isNotificationsOpen]);
 
   const getActiveTabTitle = () => {
     switch (activeTab) {
@@ -356,6 +421,92 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {/* Desktop Notification Bell */}
+          <div className="relative" ref={notifContainerRef}>
+            <button
+              type="button"
+              onClick={() => setIsNotificationsOpen((prev) => !prev)}
+              aria-label={`Notifications${alerts.length > 0 ? ` (${alerts.length})` : ''}`}
+              title="Notifications"
+              className={`relative p-2 rounded-lg border transition-colors flex items-center justify-center ${
+                isNotificationsOpen
+                  ? 'bg-[#EFF6FF] dark:bg-brand-950/60 border-blue-200 dark:border-blue-800 text-[#2563EB] dark:text-[#60A5FA]'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Bell className="w-4 h-4" aria-hidden="true" />
+              {alerts.length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center num-tabular">
+                  {alerts.length}
+                </span>
+              )}
+            </button>
+
+            {isNotificationsOpen && (
+              <div
+                role="dialog"
+                aria-label="Store Notifications"
+                className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden z-50"
+              >
+                <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#0F172A] dark:text-slate-100">
+                    Notifications
+                  </span>
+                  {alerts.length > 0 && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 num-tabular">
+                      {alerts.length} active
+                    </span>
+                  )}
+                </div>
+
+                {alerts.length === 0 ? (
+                  <div className="px-4 py-8 text-center space-y-2">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" aria-hidden="true" />
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      All clear — no active alerts.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto">
+                    {alerts.map((alert) => (
+                      <button
+                        key={alert.id}
+                        type="button"
+                        onClick={() => {
+                          onTabChange(alert.targetTab);
+                          setIsNotificationsOpen(false);
+                        }}
+                        className="w-full px-4 py-3 text-left flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                            alert.tone === 'danger'
+                              ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400'
+                              : 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
+                          }`}
+                        >
+                          {alert.tone === 'danger' ? (
+                            <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100 leading-snug">
+                            {alert.title}
+                          </p>
+                          <span className="text-[11px] font-bold text-[#2563EB] dark:text-[#60A5FA] inline-block mt-1">
+                            {alert.actionLabel} &rarr;
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={onOpenSettings}
@@ -397,6 +548,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Compact Right Actions */}
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsNotificationsOpen((prev) => !prev)}
+              aria-label={`Notifications${alerts.length > 0 ? ` (${alerts.length})` : ''}`}
+              className="touch-target flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 relative transition-colors"
+            >
+              <Bell className="w-5 h-5" aria-hidden="true" />
+              {alerts.length > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-red-600 text-white text-[9px] font-bold flex items-center justify-center num-tabular">
+                  {alerts.length}
+                </span>
+              )}
+            </button>
+
             {onOpenScannerHub && (
               <button
                 type="button"
@@ -432,6 +597,77 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Mobile Notification Dropdown Sheet (< lg) */}
+      {isNotificationsOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[1px]"
+          onClick={() => setIsNotificationsOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="fixed left-3 right-3 top-[62px] bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+          >
+            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0F172A] dark:text-slate-100">
+                Notifications
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsNotificationsOpen(false)}
+                aria-label="Close notifications"
+                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            {alerts.length === 0 ? (
+              <div className="px-4 py-8 text-center space-y-2">
+                <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" aria-hidden="true" />
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  All clear — no active alerts.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
+                {alerts.map((alert) => (
+                  <button
+                    key={alert.id}
+                    type="button"
+                    onClick={() => {
+                      onTabChange(alert.targetTab);
+                      setIsNotificationsOpen(false);
+                    }}
+                    className="w-full px-4 py-3.5 text-left flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                        alert.tone === 'danger'
+                          ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400'
+                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {alert.tone === 'danger' ? (
+                        <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100 leading-snug">
+                        {alert.title}
+                      </p>
+                      <span className="text-[11px] font-bold text-[#2563EB] dark:text-[#60A5FA] inline-block mt-1">
+                        {alert.actionLabel} &rarr;
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ==================================================================== */}
       {/* MOBILE SLIDE-OVER TOOLS & STORE DRAWER                               */}

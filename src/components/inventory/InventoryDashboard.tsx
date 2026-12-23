@@ -220,10 +220,20 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <h1 className="font-display text-lg sm:text-2xl font-extrabold text-[#0F172A] dark:text-slate-100 tracking-tight">
           {strings.inventory.title}
         </h1>
+        {lowStockProducts.length > 0 && (
+          <button
+            type="button"
+            onClick={handleShareWholesalerPo}
+            className="w-full sm:w-auto min-h-[38px] px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs shrink-0"
+          >
+            <Send className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>WhatsApp Order List</span>
+          </button>
+        )}
       </div>
 
       {/* Clean KPI Summary Strip (Clickable Low Stock filter remains a card button) */}
@@ -289,28 +299,6 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Low Stock Wholesaler WhatsApp Quick Reorder Strip */}
-      {lowStockProducts.length > 0 && (
-        <div className="app-card px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <div className="text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-slate-100 truncate">
-              {lowStockProducts.length} item{lowStockProducts.length > 1 ? 's' : ''} low on stock
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleShareWholesalerPo}
-            className="w-full sm:w-auto min-h-[38px] px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs shrink-0"
-          >
-            <Send className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>WhatsApp Order List</span>
-          </button>
-        </div>
-      )}
 
       {/* Navigation Tabs + Search Bar */}
       <div className="space-y-3">

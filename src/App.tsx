@@ -30,7 +30,6 @@ import { InventoryDashboard } from './components/inventory/InventoryDashboard';
 import { AnalyticsDashboard } from './components/analytics/AnalyticsDashboard';
 import { QuickSaleModal } from './components/pos/QuickSaleModal';
 import { SettingsModal } from './components/settings/SettingsModal';
-import { StoreSafetyBanner } from './components/common/StoreSafetyBanner';
 import { StoreSetupModal } from './components/onboarding/StoreSetupModal';
 import { ImportSheetModal } from './components/common/ImportSheetModal';
 import { ImportSoldSheetModal } from './components/common/ImportSoldSheetModal';
@@ -854,17 +853,6 @@ export const App: React.FC = () => {
         }`}
       >
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
-          {activeTab === 'products' && products.length > 0 && (
-            <StoreSafetyBanner
-              expiredCount={expiredCount}
-              urgentCount={urgentExpiryCount}
-              freshCount={freshCount}
-              atRiskValue={atRiskValue}
-              currency={settings.currency}
-              onOpenExpiryTab={() => setActiveTab('expiry')}
-            />
-          )}
-
           {activeTab === 'products' && (
             <ProductList
               products={products}
